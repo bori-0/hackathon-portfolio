@@ -274,6 +274,8 @@ def import_xlsx(data: bytes) -> dict:
             first = r[0] if r else ""
             if "기능 ID" in r:
                 hdr = {k: r.index(k) for k in ("기능 ID", "기능 이름", "기능 설명", "관련 요구사항") if k in r}
+                if "기능 이름" not in hdr and "기능명" in r:  # 팀 작업 시트에 따라 '기능명'으로 적힌 경우
+                    hdr["기능 이름"] = r.index("기능명")
                 hdr["fail"] = next((i for i, v in enumerate(r) if "실패" in v), None)
                 continue
             if first.startswith("AI 기능 명세"):

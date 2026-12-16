@@ -49,7 +49,7 @@ def tracked_files() -> list[str]:
 def check_secrets() -> list[str]:
     bad = []
     for rel in tracked_files():
-        if rel.endswith(SKIP) or rel == ".env" or rel.startswith(".env."):
+        if rel.endswith(SKIP) or rel == ".env" or rel.startswith(".env.") or rel.startswith("tools/scaffold/"):  # 생성기 사본의 예시 주소는 검사에서 뺀다
             if rel == ".env":
                 bad.append(".env 파일이 Git에 올라가 있어요 (git rm --cached .env)")
             continue

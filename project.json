@@ -356,7 +356,13 @@
         "tasks",
         "task_check"
       ],
-      "feature": "alert"
+      "feature": "alert",
+      "ia": true,
+      "path": "",
+      "features": [
+        "F-01",
+        "F-02"
+      ]
     },
     {
       "id": "s-02",
@@ -367,7 +373,12 @@
       "nav": true,
       "desc": "마릿수, 무게 등 입력",
       "apis": [],
-      "feature": "shipment"
+      "feature": "shipment",
+      "ia": true,
+      "path": "입력",
+      "features": [
+        "F-03"
+      ]
     },
     {
       "id": "s-03",
@@ -376,11 +387,16 @@
       "route": "/s-03",
       "tab": "출하 판단",
       "nav": false,
-      "desc": "두 선택의 손익 기준 비교. 확인 필요 값은 '확인 필요'로 표시",
+      "desc": "두 선택의 손익 기준 비교",
       "apis": [
         "shipment"
       ],
-      "feature": "shipment"
+      "feature": "shipment",
+      "ia": true,
+      "path": "결과",
+      "features": [
+        "F-03"
+      ]
     },
     {
       "id": "s-04",
@@ -393,7 +409,13 @@
       "apis": [
         "records"
       ],
-      "feature": "voice_record"
+      "feature": "voice_record",
+      "ia": true,
+      "path": "목록",
+      "features": [
+        "F-02",
+        "F-04"
+      ]
     },
     {
       "id": "s-05",
@@ -402,12 +424,17 @@
       "route": "/s-05",
       "tab": "기록",
       "nav": false,
-      "desc": "입력하고 초안 확인 후 저장. AI 실패 시 직접 입력",
+      "desc": "입력하고 초안 확인 후 저장",
       "apis": [
         "record_draft",
         "record_save"
       ],
-      "feature": "voice_record"
+      "feature": "voice_record",
+      "ia": true,
+      "path": "작성",
+      "features": [
+        "F-04"
+      ]
     },
     {
       "id": "s-06",
@@ -420,7 +447,12 @@
       "apis": [
         "report_guide"
       ],
-      "feature": "report"
+      "feature": "report",
+      "ia": true,
+      "path": "",
+      "features": [
+        "F-05"
+      ]
     }
   ],
   "api": [
@@ -798,7 +830,7 @@
     "input_field": "text",
     "answer_field": "draft",
     "rules": [
-      "말하듯 쓴 문장을 기록 초안으로 정리만 한다. 출력은 JSON 하나: {\"record_date\": \"YYYY-MM-DD 또는 null\", \"kind\": \"폐사|대응|할 일|기타\", \"fish_count\": 정수 또는 null, \"content\": \"한 문장 요약\"}",
+      "말하듯 쓴 문장을 기록 초안으로 정리만 한다. 출력은 JSON 객체 하나 — 키: record_date(YYYY-MM-DD 또는 null), kind(폐사·대응·할 일·기타 중 하나), fish_count(정수 또는 null), content(한 문장 요약). 다른 말은 붙이지 않는다",
       "문장에 없는 숫자·날짜는 지어내지 않고 null로 둔다. 화면이 '확인 필요'로 보여 준다",
       "'오늘·어제' 같은 말은 {today} 기준 날짜로 바꾼다",
       "계산·판정(특보 단계, 출하 손익, 신고 기한)은 코드가 한다. AI는 판정하거나 출하·유지 결정을 대신 내리지 않는다",
@@ -1858,7 +1890,7 @@
       "id": "screen-s-01",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 홈",
+      "title": "화면 완성: 홈 (S-01)",
       "check": "manual",
       "feature": "alert",
       "explain": "수온, 특보 단계, 오늘 할 일",
@@ -1874,7 +1906,7 @@
       "id": "screen-s-02",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 양식 정보 입력",
+      "title": "화면 완성: 양식 정보 입력 (S-02)",
       "check": "manual",
       "feature": "shipment",
       "explain": "마릿수, 무게 등 입력",
@@ -1890,10 +1922,10 @@
       "id": "screen-s-03",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 결정 카드",
+      "title": "화면 완성: 결정 카드 (S-03)",
       "check": "manual",
       "feature": "shipment",
-      "explain": "두 선택의 손익 기준 비교. 확인 필요 값은 '확인 필요'로 표시",
+      "explain": "두 선택의 손익 기준 비교",
       "todo": [
         "시안대로 배치",
         "API 데이터 연결 (로딩·빈 값·오류 표시 포함)",
@@ -1906,7 +1938,7 @@
       "id": "screen-s-04",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 기록 목록",
+      "title": "화면 완성: 기록 목록 (S-04)",
       "check": "manual",
       "feature": "voice_record",
       "explain": "날짜별 할 일·폐사 기록",
@@ -1922,10 +1954,10 @@
       "id": "screen-s-05",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 말로 기록",
+      "title": "화면 완성: 말로 기록 (S-05)",
       "check": "manual",
       "feature": "voice_record",
-      "explain": "입력하고 초안 확인 후 저장. AI 실패 시 직접 입력",
+      "explain": "입력하고 초안 확인 후 저장",
       "todo": [
         "시안대로 배치",
         "API 데이터 연결 (로딩·빈 값·오류 표시 포함)",
@@ -1938,7 +1970,7 @@
       "id": "screen-s-06",
       "role": "ui",
       "stage": "완성",
-      "title": "화면 완성: 신고 안내",
+      "title": "화면 완성: 신고 안내 (S-06)",
       "check": "manual",
       "feature": "report",
       "explain": "남은 기한, 신고처, 서류",

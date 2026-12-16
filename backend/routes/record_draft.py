@@ -5,6 +5,8 @@ POST /api/records/draft — 말하듯 쓴 문장 → 기록 초안 (F-04, 핵심
     draft: any (필수)
 진짜로 만들면 mock(...)을 지우고 실제 값을 돌려준다.
 """
+import datetime
+
 from fastapi import APIRouter, Body, Response  # noqa: F401
 
 from .. import ai_client
@@ -15,7 +17,8 @@ router = APIRouter()
 @router.post("/api/records/draft")
 def record_draft(payload: dict = Body(default={}), response: Response = None):
     message = str(payload.get("text", "")).strip()
-    answer, is_mock = ai_client.chat(message, history=payload.get("history"))
+    today = datetime.date.today().isoformat()  # 프롬프트 {today} — "오늘·어제"를 날짜로 바꾸는 기준
+    answer, is_mock = ai_client.chat(message, history=payload.get("history"), today=today)
     if is_mock:
         response.headers["X-Mock"] = "1"
     return {"draft": answer}

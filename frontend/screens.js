@@ -1,4 +1,4 @@
-// 스캐폴드가 project.json에서 만든 화면·API 목록. 화면을 다 만들면 이 파일은 지워도 돼요.
+// project.json screens에서 만든 화면·API 목록 (편집툴 'IA를 화면에 반영'이 다시 씀). nav:false 화면은 탭바에 안 보임
 export const SCREENS = [
   {
     "id": "s-01",
@@ -9,23 +9,29 @@ export const SCREENS = [
       "status",
       "tasks",
       "task_check"
-    ]
+    ],
+    "nav": true,
+    "tab": "홈"
   },
   {
     "id": "s-02",
     "name": "양식 정보 입력",
     "route": "/s-02",
     "desc": "마릿수, 무게 등 입력",
-    "apis": []
+    "apis": [],
+    "nav": true,
+    "tab": "출하 판단"
   },
   {
     "id": "s-03",
     "name": "결정 카드",
     "route": "/s-03",
-    "desc": "두 선택의 손익 기준 비교. 확인 필요 값은 '확인 필요'로 표시",
+    "desc": "두 선택의 손익 기준 비교",
     "apis": [
       "shipment"
-    ]
+    ],
+    "nav": false,
+    "tab": "출하 판단"
   },
   {
     "id": "s-04",
@@ -34,17 +40,21 @@ export const SCREENS = [
     "desc": "날짜별 할 일·폐사 기록",
     "apis": [
       "records"
-    ]
+    ],
+    "nav": true,
+    "tab": "기록"
   },
   {
     "id": "s-05",
     "name": "말로 기록",
     "route": "/s-05",
-    "desc": "입력하고 초안 확인 후 저장. AI 실패 시 직접 입력",
+    "desc": "입력하고 초안 확인 후 저장",
     "apis": [
       "record_draft",
       "record_save"
-    ]
+    ],
+    "nav": false,
+    "tab": "기록"
   },
   {
     "id": "s-06",
@@ -53,7 +63,9 @@ export const SCREENS = [
     "desc": "남은 기한, 신고처, 서류",
     "apis": [
       "report_guide"
-    ]
+    ],
+    "nav": true,
+    "tab": "신고 안내"
   }
 ];
 export const APIS = {

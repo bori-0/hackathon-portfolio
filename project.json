@@ -1057,6 +1057,23 @@
         "H1~H3 결과·근거 채우기",
         "POV에 인터뷰 인용 1개 이상 넣기 (M9 연결 점검)"
       ]
+    },
+    {
+      "id": "x-git-identity",
+      "role": "plan",
+      "stage": "준비",
+      "title": "모두: 내 노트북 git 이름·이메일 설정 (처음 한 번)",
+      "check": [
+        "git:identity"
+      ],
+      "explain": "git은 커밋할 때 '누가 했는지'를 적어요. 노트북에 이름·이메일이 없으면 편집툴의 기록·PR 버튼이 'Author identity unknown'으로 멈춰요. 팀원마다 자기 노트북에서 한 번씩 하고, 각자 편집툴에서 이 항목이 '완료'가 되는지 봐요.",
+      "todo": [
+        "VS Code 터미널(Ctrl+`)이나 명령 프롬프트 열기",
+        "git config --global user.name \"내 이름\"",
+        "git config --global user.email \"GitHub 이메일\" (비공개면 GitHub → Settings → Emails의 ...@users.noreply.github.com)",
+        "공용 노트북이면 --global 없이 프로젝트 폴더 안에서 실행 (이 저장소에만 적용)",
+        "편집툴 설정 탭 '내 커밋 이름'에서 방금 넣은 이름 고르기"
+      ]
     }
   ],
   "urls": {
@@ -1350,7 +1367,8 @@
           }
         ],
         "default": null,
-        "why": ""
+        "why": "",
+        "selected": "personal"
       }
     },
     {
@@ -1414,6 +1432,23 @@
         "설정 탭에서 역할 체크",
         "GitHub 아이디 연결",
         "체크리스트 '준비' 항목 담당 정하기"
+      ]
+    },
+    {
+      "id": "x-git-identity",
+      "role": "plan",
+      "stage": "준비",
+      "title": "모두: 내 노트북 git 이름·이메일 설정 (처음 한 번)",
+      "check": [
+        "git:identity"
+      ],
+      "explain": "git은 커밋할 때 '누가 했는지'를 적어요. 노트북에 이름·이메일이 없으면 편집툴의 기록·PR 버튼이 'Author identity unknown'으로 멈춰요. 팀원마다 자기 노트북에서 한 번씩 하고, 각자 편집툴에서 이 항목이 '완료'가 되는지 봐요.",
+      "todo": [
+        "VS Code 터미널(Ctrl+`)이나 명령 프롬프트 열기",
+        "git config --global user.name \"내 이름\"",
+        "git config --global user.email \"GitHub 이메일\" (비공개면 GitHub → Settings → Emails의 ...@users.noreply.github.com)",
+        "공용 노트북이면 --global 없이 프로젝트 폴더 안에서 실행 (이 저장소에만 적용)",
+        "편집툴 설정 탭 '내 커밋 이름'에서 방금 넣은 이름 고르기"
       ]
     },
     {

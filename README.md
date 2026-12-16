@@ -59,6 +59,15 @@ python -m http.server 5500 --directory frontend
 
 ## 각자 노트북 (모두)
 
+**처음 한 번: git 이름·이메일** — 없으면 편집툴의 기록·PR 버튼이 `Author identity unknown`으로 멈춰요.
+
+```powershell
+git config --global user.name "내 이름"
+git config --global user.email "GitHub 이메일"   # 비공개면 GitHub → Settings → Emails의 ...@users.noreply.github.com
+```
+
+공용 노트북이면 `--global` 없이 프로젝트 폴더 안에서 실행하세요 (이 저장소에만 적용). 체크리스트 '준비'의 **git 이름·이메일 설정** 항목이 자동으로 확인해요.
+
 ```powershell
 git clone <저장소 주소>
 cd <폴더>

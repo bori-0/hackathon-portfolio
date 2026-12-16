@@ -22,7 +22,73 @@ const ROLE_ICON = { plan: "기획", ui: "디자인·프론트", design: "디자�
 const rc = (id) => `--rc:var(--r-${ROLE_ICON[id] ? id : "etc"})`;
 
 // ------------------------------------------------------------------ 서버 호출
-async function api(path, { method = "GET", body } = {}) {
+// ------------------------------------------------------------------ 로딩 표시
+// 요청이 0.25초 넘게 걸리면 상단 진행 막대 + '무엇을 기다리는지' 칩을 보여 준다.
+// 버튼을 눌러 보낸 요청(GET 아닌 것)은 그 버튼에 빙글이를 달고 끝날 때까지 다시 못 누르게 한다.
+const BUSY = { seq: 0, list: new Map(), timer: null, tick: null };
+const BUSY_LABELS = [
+  [/^\/api\/checklist$/, "체크리스트 확인 중"], [/^\/api\/checklist/, "체크리스트 저장 중"],
+  [/^\/api\/git/, "깃허브 확인 중"], [/^\/api\/health/, "서버 상태 확인 중"], [/^\/api\/setup/, "연동 중"],
+  [/^\/api\/ai/, "AI 답 기다리는 중"], [/^\/api\/(activity|schedule|presence|live|members)/, "새 소식 받는 중"],
+  [/^\/api\/(spec|design|files|copy|decisions)/, "기획·디자인 파일 처리 중"], [/^\/api\/apitest|^\/api\/try/, "API 시험 중"],
+];
+function busyLabel(path, method) {
+  const p = path.split("?")[0];
+  const hit = BUSY_LABELS.find(([rx]) => rx.test(p));
+  return hit ? hit[1] : (method === "GET" ? "불러오는 중" : "처리 중");
+}
+function busyEls() {
+  let bar = document.getElementById("busy-bar"), chip = document.getElementById("busy");
+  const top = document.querySelector("header.top");
+  if (!bar && top) { bar = document.createElement("div"); bar.id = "busy-bar"; bar.className = "busy-bar"; top.append(bar); }
+  if (!chip) {
+    const clock = document.getElementById("clock");
+    if (clock) { chip = document.createElement("div"); chip.id = "busy"; chip.className = "busy"; chip.setAttribute("role", "status"); clock.before(chip); }
+  }
+  return { bar, chip };
+}
+function busyRender() {
+  const { bar, chip } = busyEls();
+  const now = Date.now();
+  const shown = [...BUSY.list.values()].filter((b) => now - b.t0 >= 250).sort((a, b) => a.t0 - b.t0);
+  const on = shown.length > 0;
+  bar?.classList.toggle("on", on);
+  if (chip) {
+    chip.classList.toggle("on", on);
+    if (on) {
+      const first = shown[0], sec = Math.floor((now - first.t0) / 1000);
+      chip.innerHTML = `<span class="spin"></span><span>${esc(first.label)}${sec >= 2 ? ` · ${sec}초` : ""}${shown.length > 1 ? ` <span class="faint">+${shown.length - 1}</span>` : ""}</span>`;
+      chip.title = shown.map((b) => `${b.label} — ${b.path} (${Math.floor((now - b.t0) / 1000)}초)`).join("\n");
+    }
+  }
+  if (BUSY.list.size && !BUSY.tick) BUSY.tick = setInterval(busyRender, 500);
+  if (!BUSY.list.size && BUSY.tick) { clearInterval(BUSY.tick); BUSY.tick = null; }
+}
+function busyStart(path, method) {
+  const id = ++BUSY.seq;
+  const b = { path, label: busyLabel(path, method), t0: Date.now(), btn: null };
+  const a = document.activeElement;
+  if (method !== "GET" && a && a.tagName === "BUTTON" && !a.disabled && !a.classList.contains("is-busy")) {
+    b.btn = a; a.classList.add("is-busy"); a.disabled = true; a.setAttribute("aria-busy", "true");
+  }
+  BUSY.list.set(id, b);
+  clearTimeout(BUSY.timer);
+  BUSY.timer = setTimeout(busyRender, 260);
+  return id;
+}
+function busyEnd(id) {
+  const b = BUSY.list.get(id);
+  BUSY.list.delete(id);
+  if (b?.btn) { b.btn.classList.remove("is-busy"); b.btn.disabled = false; b.btn.removeAttribute("aria-busy"); }
+  busyRender();
+}
+
+async function api(path, opts = {}) {
+  const id = busyStart(path, (opts.method || "GET").toUpperCase());
+  try { return await apiRaw(path, opts); } finally { busyEnd(id); }
+}
+
+async function apiRaw(path, { method = "GET", body } = {}) {
   const headers = { "Content-Type": "application/json" };
   if (S.me) headers["X-Member"] = encodeURIComponent(S.me);
   const pin = LS.get("pin");
@@ -312,7 +378,7 @@ async function render() {
 // ------------------------------------------------------------------ 홈
 function renderHome(main) {
   const c = S.checklist, h = S.health;
-  if (!c) { main.innerHTML = `<div class="empty">체크리스트를 불러오는 중…</div>`; return; }
+  if (!c) { main.innerHTML = `<div class="empty loading">체크리스트를 불러오는 중…</div>`; return; }
   const sum = c.summary;
   const mine = c.items.filter((i) => i.owner && i.owner === S.me && i.status !== "done");
   const ev = S.schedule || {};
@@ -1418,17 +1484,23 @@ async function pingPresence() {
 }
 
 // 다른 팀원이 바꾼 것도 보이게 20초마다 새로 읽는다 (입력 중이면 건너뜀)
+let POLLING = false;   // 앞 갱신이 아직 안 끝났으면 이번 갱신은 건너뛴다 (요청이 쌓여 느려지는 것 방지)
 async function poll() {
-  if (document.hidden) return;
-  pingPresence();
-  const a = document.activeElement;
-  const typing = a && ["INPUT", "TEXTAREA"].includes(a.tagName) && $("#main").contains(a);
-  const r = parseRoute();
-  await Promise.all([loadChecklist(), loadHealth(), r.page === "home" ? loadActivity() : null, loadGit(), loadSchedule()]);
-  renderTabs();
-  if (typing || document.querySelector(".modal-bg")) return;
-  if (r.page === "home") renderHome($("#main"));
-  else if (r.page === "role") rerenderChecklists();
+  if (document.hidden || POLLING) return;
+  POLLING = true;
+  try {
+    pingPresence();
+    const a = document.activeElement;
+    const typing = a && ["INPUT", "TEXTAREA"].includes(a.tagName) && $("#main").contains(a);
+    const r = parseRoute();
+    await Promise.all([loadChecklist(), loadHealth(), r.page === "home" ? loadActivity() : null, loadGit(), loadSchedule()]);
+    renderTabs();
+    if (typing || document.querySelector(".modal-bg")) return;
+    if (r.page === "home") renderHome($("#main"));
+    else if (r.page === "role") rerenderChecklists();
+  } finally {
+    POLLING = false;
+  }
 }
 
 async function boot() {

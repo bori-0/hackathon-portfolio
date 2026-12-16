@@ -70,6 +70,10 @@ def run(args: list[str], log: list, timeout: int = 30, check: bool = True) -> st
 
 def _explain(out: str) -> str:
     o = out.lower()
+    if "author identity unknown" in o or "unable to auto-detect email" in o or "please tell me who you are" in o:
+        return ("이 노트북에 git 이름·이메일이 아직 없어요. 터미널에서 한 번만 실행해 주세요: "
+                'git config --global user.name "내 이름" · git config --global user.email "GitHub 이메일" '
+                "(이메일 비공개면 GitHub → Settings → Emails의 ...@users.noreply.github.com). 그다음 다시 기록하세요")
     if "not a git repository" in o:
         return "이 폴더는 아직 git 저장소가 아니에요. 'git init' 후 GitHub 저장소를 연결해 주세요 (README 참고)"
     if "could not read username" in o or "authentication failed" in o or "terminal prompts disabled" in o:

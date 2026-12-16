@@ -60,6 +60,13 @@ def probe(kind: str, arg: str) -> tuple[bool | None, str]:
         if kind == "git" and arg == "origin":
             o = _origin()
             return bool(o), ("GitHub 연결: " + re.sub(r"//[^@/]+@", "//", o)) if o else "원격 저장소(origin) 없음"
+        if kind == "git" and arg == "identity":
+            name = _git("config", "user.name").stdout.strip()
+            mail = _git("config", "user.email").stdout.strip()
+            if name and mail:
+                return True, f"커밋 이름: {name}"
+            miss = " · ".join(x for x, v in (("user.name", name), ("user.email", mail)) if not v)
+            return False, f"이 노트북에 git {miss} 없음 → 아래 명령 실행"
         if kind == "git" and arg == "origin-main":
             if not _origin():
                 return False, "원격 저장소 없음"
@@ -94,6 +101,8 @@ def db_url(url: str) -> dict:
         raise ValueError("postgresql:// 로 시작하는 주소를 붙여 넣어 주세요 (공백 없이)")
     if "[YOUR-PASSWORD]" in url or "<비밀번호>" in url:
         raise ValueError("주소 안의 [YOUR-PASSWORD] 자리를 실제 비밀번호로 바꿔 주세요")
+    if re.search(r"://[^/@]*:\[[^\]@]*\]@", url):
+        raise ValueError("비밀번호 앞뒤의 [ ] 괄호는 지우고 넣어 주세요 (Supabase 예시의 [YOUR-PASSWORD]는 괄호까지 바꾸는 자리예요)")
     _env_set("DATABASE_URL", url)
     store._ready.clear()
     try:

@@ -20,6 +20,13 @@ if not exist .env (
   copy .env.example .env >nul
   echo [i] Created .env - run "python scripts\setup.py" to add the shared DB address.
 )
+rem git name/email check (needed for commits from the console)
+git config user.email >nul 2>nul
+if errorlevel 1 (
+  echo [!] git user.name / user.email is not set. Commits from the console will fail.
+  echo     git config --global user.name "Your Name"
+  echo     git config --global user.email "you@users.noreply.github.com"
+)
 start "console" cmd /k "venv\Scripts\activate.bat && uvicorn console.main:app --port 8100"
 start "service" cmd /k "venv\Scripts\activate.bat && uvicorn backend.main:app --reload --port 8010"
 start "screen" cmd /k "python -m http.server 5500 --directory frontend"

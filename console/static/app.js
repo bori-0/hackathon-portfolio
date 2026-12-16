@@ -1208,7 +1208,8 @@ async function renderGit(main) {
       ${st.files.length ? `<div class="col" style="gap:2px;max-height:300px;overflow:auto">${st.files.map((f) => `<label class="row" style="gap:6px">
         <input type="checkbox" data-f="${esc(f.path)}" ${f.blocked ? "disabled" : "checked"}><span class="chip">${esc(f.kind)}</span>
         <a href="javascript:void 0" data-diff="${esc(f.path)}" class="mono">${esc(f.path)}</a>${f.blocked ? `<span class="bad-t small">⛔ ${esc(f.blocked)}</span>` : ""}</label>`).join("")}</div>` : `<div class="faint">바뀐 파일이 없어요</div>`}
-      <div class="row" style="margin-top:10px"><input id="g-msg" style="flex:1" placeholder="무엇을 했나요? 예: feat: 채팅 API 진짜 AI 연결">
+      <div class="row" style="margin-top:10px;align-items:flex-start"><div class="msg-box"><textarea id="g-msg" rows="1" placeholder="무엇을 했나요? 예: feat: 채팅 API 진짜 AI 연결 (첫 줄 = 제목, 빈 줄 뒤 = 자세히)"></textarea>
+          <button class="btn sm" id="g-suggest" ${st.files.length ? "" : "disabled"} title="고른 파일 · 이 브랜치의 체크리스트 항목 · 마지막 커밋 뒤 내 편집툴 작업 이력을 보고 메시지를 채워요 (고쳐서 쓰세요)">✨ 자동 작성</button></div>
         <button class="btn primary" id="g-commit" ${(st.protected && !isLead()) || !st.files.length ? "disabled" : ""}>${st.protected && isLead() ? "main에 기록 (담당)" : "기록(커밋)"}</button>
         <button class="btn" id="g-push" ${st.protected && !isLead() ? "disabled" : ""}>${st.protected && isLead() ? "main 업로드 (담당)" : "업로드(push)"}</button><button class="btn" id="g-pull" ${st.upstream ? "" : "disabled"}>불러오기(pull)</button>
         ${!st.protected ? `<button class="btn primary" id="g-pr" title="업로드 + main으로 PR 만들기를 한 번에 (gh 로그인 필요)">PR 만들기</button>` : ""}</div>
@@ -1233,6 +1234,19 @@ async function renderGit(main) {
   $("#g-update") && ($("#g-update").onclick = () => run("/api/git/update", {}, "최신 main을 받았어요"));
   $("#g-branch").onclick = () => run("/api/git/branch", { name: `${$("#g-kind").value}/${$("#g-name").value.trim()}` }, "브랜치를 만들었어요");
   $("#g-sw").onclick = () => run("/api/git/switch", { name: $("#g-switch").value }, "브랜치를 옮겼어요");
+  const msg = $("#g-msg");
+  const fit = () => { msg.style.height = "auto"; msg.style.height = Math.min(msg.scrollHeight, 220) + "px"; };
+  msg.oninput = fit;
+  msg.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !$("#g-commit").disabled) $("#g-commit").click(); };
+  $("#g-suggest").onclick = async () => {
+    const paths = $$("[data-f]:checked").map((c) => c.dataset.f);
+    if (!paths.length) return toast("기록할 파일을 먼저 체크해 주세요", true);
+    if (msg.value.trim() && !confirm("지금 적은 메시지를 자동 작성으로 바꿀까요?")) return;
+    const r = await guard(() => api("/api/git/suggest-message", { method: "POST", body: { paths } }));
+    if (!r) return;
+    msg.value = r.message; fit(); msg.focus(); msg.setSelectionRange(0, r.subject.length);
+    toast(`${r.item ? `체크리스트 '${r.item.title}' · ` : ""}파일 ${r.stats.files}개${r.activity.length ? ` · 작업 이력 ${r.activity.length}건` : ""}으로 썼어요. 읽고 고친 뒤 기록하세요`);
+  };
   $("#g-commit").onclick = () => {
     const mainEdit = st.protected && isLead();
     if (mainEdit && !confirm("main에 바로 기록할까요? (PR 없이 들어가요)")) return;

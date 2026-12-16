@@ -105,6 +105,7 @@ def db_url(url: str) -> dict:
         raise ValueError("비밀번호 앞뒤의 [ ] 괄호는 지우고 넣어 주세요 (Supabase 예시의 [YOUR-PASSWORD]는 괄호까지 바꾸는 자리예요)")
     _env_set("DATABASE_URL", url)
     store._ready.clear()
+    store.pool_reset()
     try:
         from . import live
         live._schema_ok.clear()

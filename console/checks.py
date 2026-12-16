@@ -56,13 +56,15 @@ def rules_preamble() -> str:
     return "\n".join(lines) + "\n\n"
 
 
-def _context() -> dict:
-    """확인에 쓸 정보를 한 번에 모은다 (15초 캐시)."""
-    with _lock:
-        if _CTX["data"] is not None and time.time() - _CTX["at"] < 15:
-            return _CTX["data"]
+FRESH = 15     # 이보다 오래되면 뒤에서 새로 모은다 (화면에는 일단 있던 값을 바로 준다)
+STALE_MAX = 180   # 이보다 오래된 값은 쓰지 않고 기다려서 새로 모은다
+_SETUP_KINDS = ("db", "git", "vscode", "team")
+
+
+def _build_context() -> dict:
+    """확인에 쓸 정보 모으기 — DB·git·GitHub·서비스를 부르므로 느릴 수 있다."""
     ctx: dict = {"env": config.read_env(), "tables": None, "routes": apitest.openapi_paths(),
-                 "branches": None, "prs": None}
+                 "branches": None, "prs": None, "setup": {}}
     try:
         rows = store.q("SELECT table_schema, table_name FROM information_schema.tables "
                        "WHERE table_schema NOT IN ('pg_catalog','information_schema','console')")
@@ -75,6 +77,47 @@ def _context() -> dict:
     except Exception:
         ctx["branches"] = None
     ctx["prs"] = gitops.prs()
+    # 초기 세팅 자동 확인(DB 접속·GitHub main·main 보호 등)도 여기서 미리 해 둔다 → 체크리스트 요청이 기다리지 않음
+    from . import setup
+    keys = set()
+    for it in config.load_spec().get("checklist", []):
+        cs = list(_as_list(it.get("check")))
+        for opt in ((it.get("choice") or {}).get("options") or []):
+            cs += list(_as_list(opt.get("check")))
+        for st in it.get("todo", []):
+            if isinstance(st, dict) and st.get("check"):
+                cs += list(_as_list(st["check"]))
+        keys |= {c for c in cs if c.partition(":")[0] in _SETUP_KINDS}
+    for key in sorted(keys):
+        kind, _, arg = key.partition(":")
+        ctx["setup"][key] = setup.probe(kind, arg.strip())
+    return ctx
+
+
+_refreshing = threading.Event()
+
+
+def _refresh_bg() -> None:
+    try:
+        ctx = _build_context()
+        with _lock:
+            _CTX.update(at=time.time(), data=ctx)
+    finally:
+        _refreshing.clear()
+
+
+def _context() -> dict:
+    """확인에 쓸 정보 (FRESH초 안이면 그대로, 오래됐으면 있던 값을 주고 뒤에서 새로 모음)."""
+    with _lock:
+        data, age = _CTX["data"], time.time() - _CTX["at"]
+    if data is not None and age < FRESH:
+        return data
+    if data is not None and age < STALE_MAX:
+        if not _refreshing.is_set():
+            _refreshing.set()
+            threading.Thread(target=_refresh_bg, name="checks-refresh", daemon=True).start()
+        return data
+    ctx = _build_context()
     with _lock:
         _CTX.update(at=time.time(), data=ctx)
     return ctx

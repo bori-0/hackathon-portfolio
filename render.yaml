@@ -1,0 +1,25 @@
+# Render 배포 설정 (render.com → New → Blueprint → 이 저장소)
+# 비밀값(DATABASE_URL, AI 키)은 여기 쓰지 않고 Render 화면에서 넣는다 (sync: false)
+services:
+  - type: web
+    name: gwangeohae
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_RATE_PER_MIN
+        value: "10"
+      - key: AI_DAILY_LIMIT
+        value: "300"

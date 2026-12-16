@@ -1,0 +1,24 @@
+/* 색·글꼴은 tokens.css 변수만 쓴다 (편집툴 디자인 탭에서 고침) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--color-bg); color: var(--color-text); }
+.app-bar { position: sticky; top: 0; padding: 14px var(--space); background: var(--color-primary); color: #fff; z-index: 2; }
+main { padding: var(--space); max-width: 560px; margin: 0 auto; padding-bottom: 90px; }
+.card { background: #fff; border-radius: var(--radius); padding: var(--space); box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 12px; }
+.muted { color: var(--color-muted); }
+.mock { display: inline-block; font-size: 12px; background: var(--color-mock-bg); color: var(--color-mock-text); padding: 1px 8px; border-radius: 99px; }
+pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; background: var(--color-surface); padding: 10px; border-radius: 8px; }
+button { white-space: nowrap; font: inherit; border: 0; background: var(--color-primary); color: #fff; padding: 10px 16px; border-radius: var(--radius); cursor: pointer; }
+input, textarea { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.top-nav { position: fixed; top: 10px; right: 16px; display: flex; gap: 6px; z-index: 3; }
+.top-nav a { color: #fff; text-decoration: none; padding: 4px 10px; border-radius: 8px; }
+.top-nav a.on { background: rgba(255,255,255,.2); }
+@media (max-width: 640px) { .top-nav { position: sticky; top: 49px; right: auto; overflow-x: auto; background: var(--color-primary); padding: 0 8px 8px; margin: 0; }
+  .top-nav a { white-space: nowrap; font-size: 14px; } }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--color-line);
+  padding-bottom: env(safe-area-inset-bottom); }
+.bottom-nav a { flex: 1; text-align: center; padding: 12px 4px; color: var(--color-muted); text-decoration: none; font-size: 13px; }
+.bottom-nav a.on { color: var(--color-primary); font-weight: 700; }
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 80%; padding: 10px 12px; border-radius: 14px; white-space: pre-wrap; }
+.bubble.me { align-self: flex-end; background: var(--color-primary); color: #fff; }
+.bubble.ai { align-self: flex-start; background: var(--color-bubble); }

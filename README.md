@@ -1,0 +1,116 @@
+# 광어해
+
+제주 광어 양식 어가가 고수온 피해를 최소화하기 위해 오늘 해야 할 일을 도와주는 서비스
+
+| 주소 | 무엇 |
+|---|---|
+| http://localhost:8100 | **팀 편집툴** — 홈(대시보드·체크리스트), 역할 탭(기획, 디자인·앱, 백엔드, AI), 깃허브, 설정 |
+| http://localhost:8010/docs | 서비스 API 문서 (Swagger) |
+| http://localhost:5500 | 화면 |
+
+## 가장 빠르게 켜기
+
+Windows는 `start.bat` 더블클릭, macOS는 `bash start.sh`. 가상환경·패키지·.env를 준비하고 편집툴·서비스·화면을 한 번에 켜요.
+DB(DATABASE_URL)가 없어도 '혼자 모드'로 켜져요 (내 폴더에만 저장). 공유 DB 주소를 넣으면 기획·디자인·체크가 팀원과 실시간으로 맞춰져요.
+
+## 구조 한눈에
+
+```
+각자 노트북: 편집툴(:8100) + 서비스(:8010) + 내 폴더(VS Code·Claude Code)
+                 │ 기획·디자인·체크·피드백 (실시간)
+                 ▼
+          클라우드 PostgreSQL (Supabase 무료) ← 팀 공유 원본
+GitHub = 코드 + 최종 저장소 · 심사용 주소 = GitHub main을 배포 (아래 '배포')
+```
+
+- **실시간 공유**: 기획(docs/spec)·화면 목록(project.json)·디자인(design/)·문구(copy)·버튼 이미지·컴포넌트 목록·토큰·AI 프롬프트는
+  편집툴이 공유 DB와 1~2초마다 맞춰요. 누가 고치든 모두의 화면과 **내 폴더 파일**이 바로 바뀌어서 내 AI가 git 없이 최신 기획을 읽어요.
+- **코드**(화면·API·컴포넌트 코드)는 지금처럼 브랜치 → 기록 → PR로 GitHub에서 모아요.
+- 공유 파일은 깃허브 탭에서 '공유본 스냅샷 기록'으로 main에 한 번씩 올려요 (배포 전에 꼭).
+
+## 처음 한 번 (팀에서 한 명)
+
+1. **공유 DB 만들기 (Supabase 무료)**: supabase.com → New project → DB 비밀번호 정하기
+2. 프로젝트 화면 위쪽 **Connect** → **Session pooler** 주소 복사
+   (학교·행사장 와이파이는 대부분 IPv4라 'Direct connection' 대신 이것. 배포 서버에는 'Transaction pooler'도 돼요)
+3. 팀원에게 주소를 **비공개로** 전달 (단톡방 공지·깃허브에 올리지 않기)
+4. 내 노트북에서 아래 '각자 노트북' 순서 → `python -m backend.db_init`로 표 만들기
+
+> 무료 프로젝트는 1주일 동안 쓰지 않으면 잠들어요. 행사 전날 Supabase 대시보드에서 **Resume**을 눌러 두세요.
+> 인터넷이 안 되는 곳이면: 한 노트북에 Docker로 PostgreSQL을 띄우고 (`docker run -d --name hackdb -e POSTGRES_PASSWORD=<비밀번호> -p 5432:5432 postgres:16`)
+> 그 노트북 IP로 접속해요. 같은 와이파이에서 서로 안 보이면(기기 격리) Tailscale 같은 사설망을 써요.
+
+```powershell
+python -m backend.db_init           # db/schema/*.sql로 표 만들기
+```
+
+## 실행
+
+터미널 3개 (팀 서버 컴퓨터):
+
+```powershell
+uvicorn console.main:app --host 0.0.0.0 --port 8100            # 1) 편집툴
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8010   # 2) 서비스 백엔드
+```
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+## 각자 노트북 (모두)
+
+```powershell
+git clone <저장소 주소>
+cd <폴더>
+copy .env.example .env      # DATABASE_URL = 공유 DB 주소 (Session pooler, 비밀번호 넣기)
+start.bat                   # macOS: bash start.sh → 편집툴·서비스·화면이 같이 켜짐
+```
+
+- 편집툴 머리글의 **실시간** 점이 초록이면 공유 DB와 맞춰지는 중이에요 (노랑 '혼자' = .env에 DB 없음, 빨강 '끊김' = 연결 문제).
+- **깃허브 버튼**(브랜치·기록·업로드·불러오기)은 내 노트북 편집툴(localhost)에서 동작해요.
+  공유 파일 때문에 pull이 막히지 않도록 편집툴의 '불러오기·최신 main 받기·브랜치 이동' 버튼을 쓰는 걸 권해요.
+  VS Code에서 직접 pull하다 '로컬 변경이 덮어써진다'고 막히면, 편집툴 깃허브 탭에서 같은 버튼을 누르세요 (공유 파일은 DB에 있으니 안전).
+- **VS Code·Claude Code**: AI 명령 옆 **'Claude Code에 붙여넣기'**를 누르면 VS Code가 이 폴더를 열고 Claude Code 채팅 입력칸에 명령이 들어가요.
+  바로 실행하지 않아요 — 확인·수정한 뒤 직접 Enter. 처음 보낸 채팅을 기억해서 다음 버튼부터 **같은 채팅**에 이어서 넣어요 (설정 탭에서 다른 채팅으로 바꾸기).
+  필요한 것: VS Code + Claude Code 확장. 브라우저가 'Visual Studio Code 열기'를 물으면 허용. 긴 명령은 `.console/prompts/`에 파일로 넘겨요.
+- PR 목록·체크리스트 자동 연결: 내 노트북에서 `gh auth login` 한 번
+- 다른 팀원 화면을 같은 와이파이에서 볼 때: `http://<그 노트북 IP>:8100` + 팀 PIN (설정 탭에 표시)
+
+## 공유 링크 (휴대폰 확인·멘토 공유)
+
+```powershell
+cloudflared tunnel --url http://localhost:8010
+```
+
+배포 없이 내 노트북 서비스를 잠깐 인터넷 주소(https://….trycloudflare.com)로 열어요. Ctrl+C로 끄면 주소도 사라져요.
+서비스 서버가 화면까지 같이 내보내서 주소 하나로 돼요. 공개 주소라 `--allowed-mail 이메일`로 들어올 사람을 정하거나, AI 호출 제한을 켜 두세요.
+
+## 배포 (심사위원용 고정 주소)
+
+배포되는 것은 **GitHub main의 코드**, 데이터는 **클라우드 DB**예요.
+
+1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init`
+2. 깃허브 탭 **'공유본 스냅샷 기록'** → 업로드 → PR → main 병합 (최신 문구·이미지가 main에 들어감)
+3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키 입력
+4. 주소를 project.json `urls.deploy`에 적으면 체크리스트가 확인해요
+
+- 무료 서버는 15분 동안 요청이 없으면 잠들고 깨는 데 1분쯤 걸려요 → 심사 직전에 한 번 열어 두기
+- 서버에 저장한 파일은 재시작하면 사라져요 → 데이터는 DB에만
+- AI 호출 제한: `.env`(배포 서비스 환경변수)의 `AI_RATE_PER_MIN`(1분에 한 사람, 기본 10), `AI_DAILY_LIMIT`(하루 전체, 기본 300)
+- Vercel도 FastAPI를 지원하지만, 오래 걸리는 AI 응답의 시간 제한은 플랜마다 달라서 확인이 필요해요
+
+## AI 키
+
+`.env`의 `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` (+ OpenAI 호환 서버면 `AI_BASE_URL`). 비어 있으면 mock 답으로 돌아요.
+
+## 폴더
+
+| 폴더 | 무엇 |
+|---|---|
+| `console/` | 팀 편집툴 (스킬이 만든 것. 고칠 일이 거의 없음) |
+| `backend/` | 서비스 백엔드. `api.py`의 mock을 하나씩 진짜로 |
+| `frontend/` | 화면 |
+| `db/schema/` | 표 만들기 SQL |
+| `ai/` | 프롬프트, 평가 세트 |
+| `docs/` | 기획안, 결정 기록 |
+| `project.json` | 프로젝트 스펙 — 역할, 화면, 연결 약속(API), 체크리스트 |

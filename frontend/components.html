@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>컴포넌트 미리보기</title>
+  <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="style.css">
+  <style>.cmp{background:var(--color-surface);border-radius:var(--radius);padding:var(--space);margin-bottom:16px}
+    .var{display:inline-block;margin:6px 12px 6px 0;vertical-align:top}.var small{display:block;color:var(--color-muted);margin-bottom:4px}</style>
+</head>
+<body>
+  <main>
+    <h1>컴포넌트 미리보기</h1>
+    <p class="muted">components/index.json (편집툴 '컴포넌트')에 있는 컴포넌트를 상태별로 보여 줘요. 코드 파일이 없으면 '아직'.</p>
+    <div id="list"></div>
+  </main>
+  <script type="module">
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const list = await (await fetch("components/index.json", { cache: "no-cache" })).json();
+    const out = document.getElementById("list");
+    for (const c of list) {
+      const box = document.createElement("section");
+      box.className = "cmp";
+      box.innerHTML = `<h3>${esc(c.name)} <code>${esc(c.file)}</code></h3>`;
+      out.append(box);
+      let Comp = null;
+      try { Comp = (await import(`./components/${c.file}.js?t=${Date.now()}`)).default; } catch { box.innerHTML += `<p class="muted">아직 코드가 없어요 (components/${esc(c.file)}.js)</p>`; continue; }
+      const states = (c.variants || "default").split(/[·,/]/).map((v) => v.trim()).filter(Boolean);
+      for (const st of states) {
+        const v = document.createElement("div");
+        v.className = "var";
+        v.innerHTML = `<small>${esc(st)}</small>`;
+        const html = Comp({ state: st, label: c.name });
+        if (typeof html === "string") v.insertAdjacentHTML("beforeend", html); else if (html instanceof Node) v.append(html);
+        box.append(v);
+      }
+    }
+    if (!list.length) out.innerHTML = '<p class="muted">아직 컴포넌트가 없어요</p>';
+  </script>
+</body>
+</html>

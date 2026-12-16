@@ -1,0 +1,9 @@
+{
+  "python.terminal.activateEnvironment": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    ".console": true
+  },
+  "files.encoding": "utf8",
+  "editor.formatOnSave": false
+}

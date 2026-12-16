@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.expo/
+dist/
+*.db
+*.sqlite3
+data/raw/
+.DS_Store
+project.json.tmp
+# 편집툴 실시간 공유 상태 (노트북마다 다름)
+.console/
+*.live-tmp

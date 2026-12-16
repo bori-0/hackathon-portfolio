@@ -1,0 +1,16 @@
+:root {
+  --color-surface: #f6f7f9;
+  --color-line: #e3e6eb;
+  --color-border: #d0d4da;
+  --color-bubble: #f1f3f5;
+  --color-mock-bg: #fff3bf;
+  --color-mock-text: #8a6d00;
+  --color-primary: #3b5bdb;
+  --color-bg: #ffffff;
+  --color-text: #16181d;
+  --color-muted: #646b78;
+  --color-accent: #f76707;
+  --font: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --radius: 12px;
+  --space: 16px;
+}

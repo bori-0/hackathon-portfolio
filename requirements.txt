@@ -1,0 +1,9 @@
+# 서비스 백엔드 + 편집툴
+fastapi>=0.110
+uvicorn[standard]>=0.29
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+# 자동 검사(scripts/check.py)
+httpx>=0.27
+# 편집툴 엑셀(팀 작업 시트) 가져오기
+openpyxl>=3.1

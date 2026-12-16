@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 편집툴</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b5bdb'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><b id="title">팀 편집툴</b><small id="oneliner"></small></div>
+      <div class="spacer"></div>
+      <div id="branch"></div>
+      <div class="dots" id="dots"></div>
+      <div class="clock" id="clock"></div>
+      <div class="online" id="online" title="지금 접속 중"></div>
+      <button class="me" id="me-btn" title="작업자 바꾸기"></button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main id="main"><div class="empty">불러오는 중…</div></main>
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+  <script src="plan.js"></script>
+  <script src="design.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="preview.js"></script>
+  <script src="live.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

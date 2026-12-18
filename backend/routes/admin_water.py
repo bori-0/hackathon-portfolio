@@ -58,7 +58,7 @@ def admin_water_history(station_code: str, days: int = 30, x_admin_pin: str | No
 
 
 # ---------- 내보내기 ----------
-SMALL_GROUP = 3  # 관할 어가가 이보다 적으면 수를 숨김 (A-08 작은 집단 숨기기)
+SMALL_GROUP = 3  # 관할 어가가 이보다 적으면 수를 숨김 (M-08 작은 집단 숨기기)
 EXPORT_MAX_DAYS = {"daily": 365, "hourly": 31}
 COLUMNS = {  # (JSON 키, CSV 머리글)
     "stations": [("station_code", "관측소코드"), ("station_name", "관측소"), ("lat", "위도"), ("lon", "경도"),

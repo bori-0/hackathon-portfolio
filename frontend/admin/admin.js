@@ -235,7 +235,7 @@ function opsLive() { // 운영: 관측소별 마지막 관측과 늦음 (실데�
     <h2 class="sec">정할 것</h2>`;
 }
 
-function exportScreen(s) { // A-10 데이터 내보내기
+function exportScreen(s) { // M-10 데이터 내보내기
   const ds = s.datasets.map((d) => {
     const days = d.days ? `<select class="exp-days" aria-label="기간">${d.days.map((n) => `<option value="${n}"${n === 30 || n === 7 && !d.days.includes(30) ? " selected" : ""}>최근 ${n}일</option>`).join("")}</select>` : "";
     const st = d.kind === "stations" ? "" : `<select class="exp-st" aria-label="관측소"><option value="all">관측소 전체</option>${stationRows().map((r) => `<option value="${esc(r.code)}">${esc(r.name)}</option>`).join("")}</select>`;

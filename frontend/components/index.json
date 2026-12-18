@@ -1,1 +1,104 @@
-[]
+[
+  {
+    "name": "Badge/Alert",
+    "file": "BadgeAlert",
+    "variants": "Normal · Pre-alert · Advisory · Warning",
+    "made": false
+  },
+  {
+    "name": "Button/Primary",
+    "file": "ButtonPrimary",
+    "variants": "Default · Hover · Pressed · Focus · Disabled",
+    "made": false
+  },
+  {
+    "name": "Button/Shortcut",
+    "file": "ButtonShortcut",
+    "variants": "Default · Hover · Focus",
+    "made": false
+  },
+  {
+    "name": "Card/Guide",
+    "file": "CardGuide",
+    "variants": "Claim · Harvest",
+    "made": false
+  },
+  {
+    "name": "Card/Record",
+    "file": "CardRecord",
+    "variants": "Mortality · Feed",
+    "made": false
+  },
+  {
+    "name": "Character/Logo",
+    "file": "CharacterLogo",
+    "variants": "Circle · Header",
+    "made": false
+  },
+  {
+    "name": "Illustration/JejuMap",
+    "file": "IllustrationJejuMap",
+    "variants": "Desktop · Mobile",
+    "made": false
+  },
+  {
+    "name": "Illustration/Wave",
+    "file": "IllustrationWave",
+    "variants": "Hero · SectionDivider",
+    "made": false
+  },
+  {
+    "name": "Input/QuickRecord",
+    "file": "InputQuickRecord",
+    "variants": "Empty · Filled · Focus · Error",
+    "made": false
+  },
+  {
+    "name": "Map/TemperaturePin",
+    "file": "MapTemperaturePin",
+    "variants": "Confirmed · NeedsCheck",
+    "made": false
+  },
+  {
+    "name": "Row/AlertLevel",
+    "file": "RowAlertLevel",
+    "variants": "Stage · Active",
+    "made": false
+  },
+  {
+    "name": "Row/Task",
+    "file": "RowTask",
+    "variants": "Todo · Done",
+    "made": false
+  },
+  {
+    "name": "버튼",
+    "file": "Button",
+    "variants": "기본 · 보조 · 비활성",
+    "made": false
+  },
+  {
+    "name": "상단 바",
+    "file": "TopBar",
+    "variants": "[미정]",
+    "made": false
+  },
+  {
+    "name": "입력창",
+    "file": "Input",
+    "variants": "기본 · 포커스 · 오류",
+    "made": false
+  },
+  {
+    "name": "카드",
+    "file": "Card",
+    "variants": "[미정]",
+    "made": false
+  },
+  {
+    "name": "하단 탭 바",
+    "file": "BottomTabBar",
+    "variants": "탭 3개 · 선택됨 / 선택 안 됨",
+    "made": false
+  }
+]

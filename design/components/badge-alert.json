@@ -1,0 +1,30 @@
+{
+  "name": "Badge/Alert",
+  "file_name": "BadgeAlert",
+  "variants": "Normal · Pre-alert · Advisory · Warning",
+  "screens": "S-01",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x1104 y28 폭132 높이30 영역. 헤더의 현재 특보 배지. 시안 배지는 바탕 --color-accent에 진한 갈색 글자이고, 단계별 바탕·글자색은 --color-success/pre-alert/advisory/danger-bg·text. API alert_level '없음'은 '평시'로 표시. 색만이 아니라 단계 이름을 함께 쓴다.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "palette": {
+    "Normal": [
+      "#E7ECDF",
+      "#45573A"
+    ],
+    "Pre-alert": [
+      "#EAF6FA",
+      "#205970"
+    ],
+    "Advisory": [
+      "#FFF2D0",
+      "#78520C"
+    ],
+    "Warning": [
+      "#FBE7E3",
+      "#A1352C"
+    ]
+  },
+  "radius": "999px"
+}

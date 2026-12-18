@@ -1,0 +1,13 @@
+{
+  "name": "icon-water-temp",
+  "file": "frontend/assets/ui/s-01/icon-water-temp.svg",
+  "screen": "s-01",
+  "label": "바로가기 아이콘 — 수온 확인",
+  "state": "default",
+  "type": "icon",
+  "source": "fishcare-figma 1.svg",
+  "status": "ready",
+  "alt": "",
+  "note": "온도계·물결 / 스카이 블루 원형 배경 포함 32×32. 옆에 '수온 확인' 글자가 있으므로 alt는 비운다.",
+  "at": "2026-12-18T00:40:18+09:00"
+}

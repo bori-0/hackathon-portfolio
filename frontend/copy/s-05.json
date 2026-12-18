@@ -1,4 +1,10 @@
 {
   "title": "말로 기록",
-  "desc": "입력하고 초안 확인 후 저장. AI 실패 시 직접 입력"
+  "desc": "입력하고 초안 확인 후 저장",
+  "placeholder": "예: 오늘 아침 광어 12마리 폐사",
+  "draft": "기록 초안",
+  "confirm_save": "확인 후 저장",
+  "direct_input": "직접 입력",
+  "ai_failed": "정리하지 못했어요",
+  "needs_check": "확인 필요"
 }

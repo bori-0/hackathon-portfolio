@@ -1,0 +1,12 @@
+{
+  "name": "카드",
+  "file_name": "Card",
+  "variants": "[미정]",
+  "screens": "S-01, S-02, S-03, S-09, S-10",
+  "note": "특보 카드 · 할 일 카드 · 결정 카드 · 지원 카드",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-18T17:15:17+09:00"
+}

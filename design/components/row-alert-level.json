@@ -1,0 +1,27 @@
+{
+  "name": "Row/AlertLevel",
+  "file_name": "RowAlertLevel",
+  "variants": "Stage · Active",
+  "screens": "S-01",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x168 y925 폭459 높이175 영역. 특보 4단계 행. 단계별 바탕·글자색 사용, --radius-row. Active는 테두리와 '지금 이 단계예요' 문구로 강조. 시안은 주의보만 Active로 그려져 있다. 평시 25℃ 아래 / 예비특보 25℃ / 주의보 28℃ / 경보 28℃ 3일 이상.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "fields": [
+    "stage",
+    "active",
+    "guideline"
+  ],
+  "active_state": {
+    "border": "var(--color-accent)",
+    "background": "var(--color-advisory-bg)",
+    "text": "var(--color-advisory-text)"
+  },
+  "stages": [
+    "평시",
+    "예비특보",
+    "주의보",
+    "경보"
+  ]
+}

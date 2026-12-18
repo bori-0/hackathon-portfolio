@@ -1,0 +1,21 @@
+{
+  "name": "Row/Task",
+  "file_name": "RowTask",
+  "variants": "Todo · Done",
+  "screens": "S-01",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x693 y925 폭579 높이280 영역. 바탕 --color-bg, 제목, 근거·출처, 오른쪽 '할 일' 버튼(시안 52×27px, 터치 영역은 44px 이상). 5개를 스크롤 없이 모두 표시. Done 모양은 시안에 없어 새로 정해야 한다. 누르면 task_check API.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "fields": [
+    "title",
+    "reason",
+    "source",
+    "done"
+  ],
+  "todo_text": "할 일",
+  "done_text": "완료",
+  "radius": "12px",
+  "minimum_height": 44
+}

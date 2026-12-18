@@ -1,0 +1,12 @@
+{
+  "name": "버튼",
+  "file_name": "Button",
+  "variants": "기본 · 보조 · 비활성",
+  "screens": "S-02, S-03, S-05, S-06, S-09, S-10, S-11",
+  "note": "화면이 정해진 뒤 변형을 확정한다 [제안]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-18T17:15:17+09:00"
+}

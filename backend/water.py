@@ -243,6 +243,17 @@ def history(code: str, days: int = 30) -> list[dict]:
     return [{"date": d.isoformat(), "water_temp": t, "alert_level": lv} for d, t, lv in judged]
 
 
+def hourly(code: str, days: int = 7) -> list[dict]:
+    """관리자 내보내기용: 관측소 1시간 간격 원자료 (받은 그대로, 판정 없음)."""
+    with connect() as c:
+        rows = c.execute(
+            "select observed_at, water_temp, salinity from water_obs where station_code = %s "
+            "and observed_at > now() - make_interval(days => %s) order by observed_at", (code, days)).fetchall()
+    return [{"observed_at": r["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
+             "water_temp": float(r["water_temp"]) if r["water_temp"] is not None else None,
+             "salinity": float(r["salinity"]) if r["salinity"] is not None else None} for r in rows]
+
+
 def temp_for(farm_id: int, day: dt.date) -> dict | None:
     """기록 자동 채움용: 그날 어가 근처 관측소의 하루 최고 수온 (수조 수온 아님, 사용자가 고칠 수 있게)."""
     with connect() as c:

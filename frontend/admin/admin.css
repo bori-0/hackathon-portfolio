@@ -169,3 +169,16 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .vz .xl, .vz .yl, .vz .nl { font-size: 12px; } .vz .cl { font-size: 13px; }
 .vz .band-t, .vz .ref-t { font-size: 11px; }
 .vz-box .ghost-tag { z-index: 1; }
+
+/* 내보내기 */
+.sec-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-row .sec { margin-right: auto; }
+.exps { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.metric .exps { margin-top: 10px; }
+button.exp { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--color-primary); background: var(--color-surface); color: var(--color-primary); }
+button.exp:hover:not(:disabled) { background: var(--color-bg-section); }
+button.exp:disabled { cursor: not-allowed; border-color: var(--color-border); color: var(--color-text-muted); background: var(--color-bg); }
+.filters { align-items: center; flex-wrap: wrap; }
+.metric .filters { margin: 10px 0 0; }
+.metric .filters select { min-width: 0; font-size: 13px; padding: 4px 8px; }

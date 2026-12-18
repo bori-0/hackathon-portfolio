@@ -8,3 +8,5 @@ CREATE TABLE IF NOT EXISTS water_status (
     alert_level TEXT NOT NULL,
     source TEXT NOT NULL
 );
+-- 해역(관측소)·날짜별 한 줄 (여러 서버가 동시에 받아도 겹치지 않게)
+CREATE UNIQUE INDEX IF NOT EXISTS water_status_region_date ON water_status (region, measured_date);

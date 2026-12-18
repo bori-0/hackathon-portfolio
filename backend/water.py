@@ -164,13 +164,16 @@ def _daily(c, code: str, days: int = 30) -> list[tuple[dt.date, float]]:
 
 
 def _refresh_status(c, code: str):
-    """water_status에 관측소(region=관측소 이름)·날짜별 한 줄 (지우고 다시 넣기)."""
+    """water_status에 관측소(region=관측소 이름)·날짜별 한 줄 (있으면 고쳐 쓰기)."""
     name = STATIONS.get(code, code)
     judged = judge_days(_daily(c, code))
-    for d, t, lv in judged:
-        c.execute("delete from water_status where region = %s and measured_date = %s", (name, d))
-        c.execute("insert into water_status (region, measured_date, water_temp, alert_level, source) "
-                  "values (%s, %s, %s, %s, %s)", (name, d, t, lv, SOURCE.format(name=name) + " · 하루 최고 수온"))
+    src = SOURCE.format(name=name) + " · 하루 최고 수온"
+    with c.cursor() as cur:
+        cur.executemany(
+            "insert into water_status (region, measured_date, water_temp, alert_level, source) values (%s, %s, %s, %s, %s) "
+            "on conflict (region, measured_date) do update set water_temp = excluded.water_temp, "
+            "alert_level = excluded.alert_level, source = excluded.source",
+            [(name, d, t, lv, src) for d, t, lv in judged])
 
 
 # ---------- 읽기 ----------

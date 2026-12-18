@@ -1,0 +1,48 @@
+# 관리자 대시보드 (나중 단계) — 만들 때 참고
+
+> 담당: 정사무엘 · 단계: 필수 기능(F-01~F-05)이 다 돈 다음
+> 관리자 대시보드 = **기관·운영진이 보는 통계 화면. 어민은 보지 않아요.**
+
+## 어민 화면과 나누는 기준
+
+| | 어민 화면 (S-01 홈) | 관리자 대시보드 |
+|---|---|---|
+| 수온 | 양식장 주소 기준 **관할 관측소 1곳**만 | **관측소 전체** (제주·서귀포·성산포·모슬포·추자도) |
+| 특보 단계 | 내 관할 단계와 시작일 | 관측소별 단계·시작일, 날짜별 추이 |
+| 그 밖 | 오늘 할 일·기록·신고 안내 | 통계 (폐사 집계 등, 아래 '기관 통계 매핑' 문서) |
+| API | `GET /api/status` (이미 있음) | `GET /api/admin/...` (새로 만들기) |
+
+## 만들 때 할 일
+
+1. **화면 등록**: 기획에 화면 ID를 받아 `project.json` screens에 추가 (어민 화면 S-01~S-11과 따로)
+2. **연결 약속 추가** (`project.json` api — 기획 파일이라 PR로 요청). 제안 모양:
+   ```
+   GET /api/admin/water
+   stations: [{ station_code, station_name, water_temp, alert_level, alert_since, checked_at, lat, lon, farm_count }]
+   source: str   (국립해양조사원 조위관측소 — 출처 표시 N-01)
+   checked_at: datetime
+   ```
+   - 날짜별 추이가 필요하면 `GET /api/admin/water/history?station_code=&days=` (water_status 날짜별 줄)
+3. **접근 제한**: 어민 앱에서 열리면 안 됨
+   - 운영진 PIN/키는 `.env`에만 (예: `ADMIN_PIN`), 요청 머리글로 확인. 어민 앱 코드에 관리자 주소·키를 넣지 않기
+   - 개인정보(사업자번호·주소·이름)는 화면에 그대로 보이지 않게, 작은 집단(어가 수가 적은 지역)은 숨기기 — 기관 통계 문서의 '정해야 할 것' 참고
+4. **새 파일로**: `backend/routes/admin_water.py` (공용 파일 `backend/main.py`·`routes/__init__.py` 고치지 않기)
+
+## 이미 있는 재료 (feat/water-status)
+
+- `water_obs`: 관측소별 1시간 간격 수온·염분 (1시간마다 쌓임)
+- `water_status`: 관측소(region=관측소 이름)·날짜별 하루 최고 수온과 판정된 단계 (`region, measured_date` 한 줄)
+  - ⚠ `source`가 '시연용 예시 값'인 줄(region '제주 연안')은 실측이 아님 → 통계에서 빼기
+- `backend/water.py`: `STATIONS`(코드·이름), `judge_days()`·`level_since()`(판정), 응답의 위경도는 API `lat`·`lot`
+- `farm_count`: `farms` 주소 → `station_for()`로 관할 관측소를 묶어서 세기 (주소 칸은 아직 없음, 아래)
+
+## 먼저 정해져야 하는 것
+
+- 가입 구조: 사업자등록번호로 양식장 확인 → 주소로 관할 관측소 (사업자번호 조회로는 주소·업종이 안 나와서 주소는 따로 받아야 함 — 기획 결정)
+- `farms`에 주소(읍·면) 칸 추가, 관할 관측소 기준 확정 (지금은 읍·면 이름으로 임시 매핑)
+- 하루 수온을 최고/평균 중 무엇으로 볼지, 특보 해제 기준 (확인 필요)
+
+## 관련 문서
+
+- 기관 통계 대시보드 데이터 매핑과 어민 화면 수집 제안: https://claude.ai/artifact/6N84oquZkzaMmDtBb358GS
+- 수온 받기 안내: README '바다 수온 받기'

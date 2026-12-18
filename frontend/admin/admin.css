@@ -86,3 +86,4 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .src.warn { color: var(--color-advisory-text); }
 .filters { display: flex; gap: 8px; margin-bottom: 10px; }
 .filters select { min-width: 260px; font: inherit; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); }
+.adm-pin[hidden] { display: none; }

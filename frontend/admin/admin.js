@@ -63,58 +63,42 @@ const dataLabel = () => (live ? `${IA.pin.ok} · ${(live.checked_at || "").repla
   : `${IA.pin.fallback} (${liveErr})`);
 
 
-// ---------- 제주 지도 (관측소 핀) ----------
-// 위치는 관측소 위경도로 계산 (가로 1° ≈ 93km, 세로 1° ≈ 111km 비율 그대로). 추자도는 멀어서 왼쪽 위 작은 상자로
-const POS = { DT_0004: [33.5275, 126.54305], DT_0010: [33.24, 126.56166], DT_0022: [33.47472, 126.92777], DT_0023: [33.21444, 126.25111], DT_0021: [33.96194, 126.30027] };
-const COAST = [[126.16,33.32],[126.17,33.28],[126.24,33.22],[126.30,33.20],[126.40,33.225],[126.48,33.23],[126.56,33.235],[126.65,33.255],
-  [126.74,33.28],[126.83,33.32],[126.90,33.38],[126.94,33.45],[126.90,33.50],[126.84,33.53],[126.76,33.555],[126.66,33.545],[126.58,33.52],
-  [126.50,33.515],[126.42,33.49],[126.33,33.455],[126.25,33.42],[126.19,33.37]];
-const LON0 = 125.97, LAT1 = 33.68;
-const px = ([lat, lon]) => [(lon - LON0) * 800, (LAT1 - lat) * 955];
-
-function smooth(pts) { // 닫힌 Catmull-Rom → 부드러운 해안선
-  const n = pts.length; let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d + "Z";
-}
+// ---------- 제주 지도 (디자인 그림 + 실시간 글상자) ----------
+// 그림: 디자인 S-01 jeju-map.webp (1448×891). 그림에 예시 수온·시각이 박혀 있어서, 그 자리를 모두 화면 요소로 덮는다
+//  - 제주·성산포·모슬포·서귀포: 그림 속 핀 그대로 + 글상자를 실시간 값으로 덮기
+//  - 서제주·중문(우리 관측소 아님): 범례·출처 카드로 덮기, 추자도는 왼쪽 위 바다에 따로
+const MAP_W = 1448, MAP_H = 891;
+const BOX = { // 그림 속 글상자 자리 (px, 여유 4px)
+  DT_0004: [480, 166, 668, 228], DT_0022: [1102, 212, 1316, 276], DT_0023: [171, 712, 384, 774], DT_0010: [820, 674, 1035, 737],
+};
+const CHUJA = [60, 96, 360, 196], HEAD = [398, 8, 1004, 74], LEGEND = [30, 380, 300, 520], SOURCE = [492, 650, 716, 796];
+const pct = ([x0, y0, x1, y1]) => `left:${(x0 / MAP_W) * 100}%;top:${(y0 / MAP_H) * 100}%;width:${((x1 - x0) / MAP_W) * 100}%;height:${((y1 - y0) / MAP_H) * 100}%`;
 
 function jejuMap() {
-  const W = 880, H = 520;
   const rows = stationRows();
-  const island = smooth(COAST.map(([lon, lat]) => px([lat, lon])));
-  const pin = (r) => {
-    let [x, y] = r.code === "DT_0021" ? [120, 92] : px(POS[r.code]);
-    const label = `${r.name} ${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"}`;
-    const w = label.length * 13 + 26, up = r.code === "DT_0010" || r.code === "DT_0023" ? 1 : -1; // 남쪽 핀은 글상자를 아래로
-    const bx = Math.min(Math.max(x - w / 2, 6), W - w - 6), by = up > 0 ? y + 8 : y - 74;
-    return `<g class="pin" data-code="${esc(r.code)}" tabindex="0">
-      <path class="pin-mark" d="M${x},${y} c-7,-10 -11,-15 -11,-21 a11,11 0 1 1 22,0 c0,6 -4,11 -11,21z"/>
-      <circle class="pin-hole" cx="${x}" cy="${y - 21}" r="4"/>
-      <rect class="pin-box" x="${bx}" y="${by}" width="${w}" height="34" rx="10"/>
-      <text class="pin-name" x="${bx + 12}" y="${by + 22}">${esc(r.name)} <tspan class="pin-temp">${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"}</tspan></text>
-      <rect class="pin-lv lv-${esc(r.level)}" x="${bx + w - 10}" y="${by + 6}" width="4" height="22" rx="2"/>
-    </g>`;
-  };
-  const chuja = `<rect class="inset" x="30" y="10" width="180" height="110" rx="12"/><text class="inset-t" x="44" y="112">${esc(IA.map.chuja)}</text>`;
-  const when = live ? (live.checked_at || "").replace("T", " ").slice(0, 16) + " 관측" : esc(IA.pin.fallback);
-  return `<div class="card map-card">
-    <div class="map-head"><b>🌡 ${esc(IA.map.title)}</b><span>${when}</span></div>
-    <svg class="jeju" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IA.map.title)} — 관측소 5곳">
-      <path class="sea-ring" d="${island}"/><path class="land" d="${island}"/>
-      <ellipse class="halla" cx="${px([33.362, 126.533])[0]}" cy="${px([33.362, 126.533])[1]}" rx="60" ry="30"/>
-      ${chuja}${rows.map(pin).join("")}
-    </svg>
-    <div class="map-foot"><span class="src">${esc(IA.map.note)} · 핀 옆 세로 막대 색 = 특보 단계 (없음·예비특보·주의보·경보), 표는 아래</span>
-      <a href="#water">${esc(IA.map.more)}</a></div></div>`;
+  const t = (r) => (r.temp == null ? "—" : r.temp.toFixed(1) + "℃");
+  const UP = ["DT_0004", "DT_0022", "DT_0021"]; // 핀이 글상자 아래에 있는 곳은 단계 표시를 위로
+  const label = (r, box) => `<button class="mx-label${UP.includes(r.code) ? " mx-up" : ""}" style="${pct(box)}" data-code="${esc(r.code)}" aria-label="${esc(r.name)} ${t(r)} ${esc(r.level)}">
+      <span class="mx-name">${esc(r.name)}</span> <span class="mx-temp">${t(r)}</span>
+      <span class="mx-lv lv-${esc(r.level)}">${esc(r.level)}</span></button>`;
+  const chuja = rows.find((r) => r.code === "DT_0021");
+  const when = live ? (live.checked_at || "").replace("T", " ").slice(0, 16) + " 관측" : IA.pin.fallback;
+  return `<div class="card map-card"><div class="mx">
+      <img src="../assets/ui/s-01/jeju-map.webp" alt="제주도 지도" draggable="false">
+      <div class="mx-head" style="${pct(HEAD)}"><b>🌡 ${esc(IA.map.title)}</b><span>${esc(when)}</span></div>
+      ${rows.filter((r) => BOX[r.code]).map((r) => label(r, BOX[r.code])).join("")}
+      ${chuja ? label(chuja, CHUJA) : ""}
+      <div class="mx-far-note" style="${pct([60, 200, 360, 236])}">↑ ${esc(IA.map.chuja)}</div>
+      <div class="mx-card" style="${pct(LEGEND)}"><b>특보 단계</b>
+        <span class="mx-lv lv-없음">없음</span><span class="mx-lv lv-예비특보">예비특보</span><span class="mx-lv lv-주의보">주의보</span><span class="mx-lv lv-경보">경보</span></div>
+      <div class="mx-card mx-src" style="${pct(SOURCE)}">출처<br>국립해양조사원<br>조위관측소</div>
+    </div>
+    <div class="map-foot"><span class="src">그림: 디자인 S-01 지도 · 수온 글상자는 실시간 값 (그림 속 예시 숫자는 쓰지 않음)</span><a href="#water">${esc(IA.map.more)}</a></div></div>`;
 }
 
 function bindMap() {
   const tip = $("#tip"); const by = Object.fromEntries(stationRows().map((r) => [r.code, r]));
-  document.querySelectorAll(".pin").forEach((g) => {
+  document.querySelectorAll(".mx-label").forEach((g) => {
     const show = (e) => { const r = by[g.dataset.code];
       tip.innerHTML = `<b>${esc(r.name)}</b> (${esc(r.code)})<br>수온 ${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"} · ${esc(r.level)}${r.since ? `<br>${esc(r.since)}부터` : ""}${r.farms == null ? "" : `<br>관할 어가 ${r.farms}곳`}`;
       const b = g.getBoundingClientRect(); tip.hidden = false;

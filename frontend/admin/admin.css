@@ -87,26 +87,32 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .filters { display: flex; gap: 8px; margin-bottom: 10px; }
 .filters select { min-width: 260px; font: inherit; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); }
 .adm-pin[hidden] { display: none; }
-/* 제주 지도 (관측소 핀) */
-.map-card { padding: 16px 16px 12px; background: var(--color-bg-section); }
-.map-head { display: inline-flex; gap: 10px; align-items: center; background: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill); padding: 6px 16px; font-size: 14px; }
-.map-head span { color: var(--color-text-muted); font-size: 13px; border-left: 1px solid var(--color-border); padding-left: 10px; }
-.jeju { width: 100%; height: auto; display: block; }
-.jeju .sea-ring { fill: none; stroke: var(--color-secondary-sky); stroke-width: 26; stroke-linejoin: round; }
-.jeju .land { fill: var(--color-secondary-sand); stroke: var(--color-border-sand); stroke-width: 2; }
-.jeju .halla { fill: var(--color-secondary-sage); stroke: var(--color-border-sage); stroke-width: 2; }
-.jeju .inset { fill: var(--color-surface); stroke: var(--color-border); stroke-dasharray: 5 4; opacity: .7; }
-.jeju .inset-t { fill: var(--color-text-muted); font-size: 12px; }
-.jeju .pin { cursor: pointer; outline: none; }
-.jeju .pin-mark { fill: var(--color-danger-text); }
-.jeju .pin-hole { fill: var(--color-surface); }
-.jeju .pin-box { fill: var(--color-surface); stroke: var(--color-border); }
-.jeju .pin:hover .pin-box, .jeju .pin:focus .pin-box { stroke: var(--color-primary); stroke-width: 2; }
-.jeju .pin-name { fill: var(--color-text); font-size: 17px; font-weight: 700; }
-.jeju .pin-temp { fill: var(--color-danger-text); }
-.jeju .pin-lv.lv-없음 { fill: var(--color-success-text); }
-.jeju .pin-lv.lv-예비특보 { fill: var(--color-pre-alert-text); }
-.jeju .pin-lv.lv-주의보 { fill: var(--color-advisory-text); }
-.jeju .pin-lv.lv-경보 { fill: var(--color-danger-text); }
-.map-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+/* 제주 지도 (디자인 그림 + 실시간 글상자) — 글자 크기는 지도 너비 따라 (cqw) */
+.map-card { padding: 12px; background: var(--color-bg-section); }
+.mx { position: relative; container-type: inline-size; }
+.mx img { width: 100%; height: auto; display: block; user-select: none; }
+.mx > * { position: absolute; }
+.mx > img { position: static; }
+.mx-head { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill); font-size: 1.9cqw; box-shadow: 0 1px 4px rgba(18,56,78,.08); }
+.mx-head span { color: var(--color-text-muted); font-size: 1.6cqw; border-left: 1px solid var(--color-border); padding-left: 1.2cqw; }
+.mx-label { display: flex; align-items: center; justify-content: center; gap: .6cqw; padding: 0; font: inherit; font-size: 2.15cqw; font-weight: 700;
+  background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 1cqw; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(18,56,78,.1); }
+.mx-label:hover, .mx-label:focus-visible { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.mx-temp { color: var(--color-danger-text); }
+.mx-label .mx-lv { position: absolute; left: 50%; top: 100%; transform: translate(-50%, .4cqw); font-size: 1.15cqw; }
+.mx-up .mx-lv { top: auto; bottom: 100%; transform: translate(-50%, -.4cqw); }
+.mx-far-note { font-size: 1.25cqw; color: var(--color-text-muted); text-align: center; }
+.mx-lv { display: inline-block; padding: .1cqw .7cqw; border-radius: var(--radius-pill); font-weight: 600; white-space: nowrap; }
+.mx-lv.lv-없음 { background: var(--color-success-bg); color: var(--color-success-text); }
+.mx-lv.lv-예비특보 { background: var(--color-pre-alert-bg); color: var(--color-pre-alert-text); }
+.mx-lv.lv-주의보 { background: var(--color-advisory-bg); color: var(--color-advisory-text); }
+.mx-lv.lv-경보 { background: var(--color-danger-bg); color: var(--color-danger-text); }
+.mx-lv.lv-확인\ 필요 { background: var(--color-mock-bg); color: var(--color-mock-text); }
+.mx-card { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .5cqw; padding: .8cqw; text-align: center;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.2cqw; font-size: 1.2cqw; color: var(--color-text-muted);
+  box-shadow: 0 1px 4px rgba(18,56,78,.1); }
+.mx-card b { width: 100%; color: var(--color-text); font-size: 1.3cqw; }
+.mx-src { line-height: 1.4; }
+.map-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }

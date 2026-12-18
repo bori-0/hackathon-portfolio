@@ -1,6 +1,7 @@
 """task_templates에 '고수온 양식장 관리요령(2025)' 기반 단계별 할 일을 넣는다 (F-02, N-01).
 원문: docs/refs/고수온-양식장-관리요령-2025.pdf  ·  출처 칸에 참고 번호와 PDF 쪽수를 적는다.
-다시 돌리면 같은 출처의 줄을 지우고 새로 넣는다.
+task_id는 1부터 순서대로 고정한다. 다시 돌리면 같은 번호의 줄을 고쳐 쓴다(upsert)
+→ task_checks에 남은 체크 기록과의 연결이 끊기지 않는다. 할 일을 추가할 때는 목록 끝에 붙인다.
 
     python scripts/seed_task_templates.py
 """
@@ -57,12 +58,19 @@ ROWS["공통"] = [
 ]
 
 with connect() as c:
-    c.execute("DELETE FROM task_templates WHERE source LIKE %s", (DOC + "%",))
     n = 0
     for level, items in ROWS.items():
         for i, (title, reason, ref) in enumerate(items, 1):
-            c.execute("INSERT INTO task_templates (alert_level, title, reason, source, sort_order) VALUES (%s,%s,%s,%s,%s)",
-                      (level, title, reason, src(ref), i))
             n += 1
+            c.execute(
+                """INSERT INTO task_templates (task_id, alert_level, title, reason, source, sort_order)
+                   VALUES (%s,%s,%s,%s,%s,%s)
+                   ON CONFLICT (task_id) DO UPDATE SET alert_level = EXCLUDED.alert_level, title = EXCLUDED.title,
+                       reason = EXCLUDED.reason, source = EXCLUDED.source, sort_order = EXCLUDED.sort_order""",
+                (n, level, title, reason, src(ref), i))
+    # 목록에서 빠진 예전 줄(같은 출처, 번호가 n보다 큰 것)은 지운다
+    c.execute("DELETE FROM task_templates WHERE source LIKE %s AND task_id > %s", (DOC + "%", n))
+    # 앞으로 다른 곳에서 넣는 할 일은 n 다음 번호부터
+    c.execute("SELECT setval(pg_get_serial_sequence('task_templates', 'task_id'), GREATEST(%s, (SELECT MAX(task_id) FROM task_templates)))", (n,))
     print("넣은 줄:", n)
-    print(c.execute("SELECT alert_level, count(*) FROM task_templates GROUP BY 1 ORDER BY 1").fetchall())
+    print(c.execute("SELECT alert_level, count(*), min(task_id), max(task_id) FROM task_templates GROUP BY 1 ORDER BY 3").fetchall())

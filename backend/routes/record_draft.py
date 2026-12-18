@@ -7,6 +7,7 @@ POST /api/records/draft — 말하듯 쓴 문장 → 기록 초안 (F-04, 핵심
                  null인 칸은 화면이 '확인 필요'로 보여 준다 (지어내지 않기, N-01)
       - 못 함:   "정리하지 못했어요" (문자열) → 화면이 직접 입력 칸을 보여 준다 (N-02)
 AI 답은 그대로 믿지 않고 코드가 칸마다 검사한다: 날짜 형식·미래 날짜, 종류 목록, 마릿수 정수.
+제주어: 문장 속 낱말을 제주어사전(jeju_words)에서 찾아 프롬프트 {jeju_words} 칸에 풀이로 넣는다 (backend/jeju_glossary.py).
 """
 import datetime
 import json
@@ -14,13 +15,14 @@ import re
 
 from fastapi import APIRouter, Body, HTTPException, Response
 
-from .. import ai_client
+from .. import ai_client, jeju_glossary
 from ._mock import mock
 
 router = APIRouter()
 
 KINDS = ("폐사", "대응", "할 일", "기타")
 FAIL = "정리하지 못했어요"
+jeju_glossary.preload()  # 서버가 켜질 때 사전을 뒤에서 미리 읽어 둔다 (첫 요청을 기다리게 하지 않음)
 PHONE = re.compile(r"(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)")  # 한글이 바로 붙어도 잡히게 숫자 기준 경계
 
 
@@ -76,7 +78,8 @@ def record_draft(payload: dict = Body(default={}), response: Response = None):
     if not message:
         return {"draft": FAIL}  # 빈 입력은 AI를 부르지 않는다 (무료 한도 아끼기)
     try:
-        answer, is_mock = ai_client.chat(message, history=payload.get("history"), today=today)
+        answer, is_mock = ai_client.chat(message, history=payload.get("history"), today=today,
+                                          jeju_words=jeju_glossary.prompt_text(message))
     except ai_client.AILimit:
         raise  # 429로 안내 (main.py)
     except Exception:

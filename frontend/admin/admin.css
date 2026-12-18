@@ -116,3 +116,56 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .mx-card b { width: 100%; color: var(--color-text); font-size: 1.3cqw; }
 .mx-src { line-height: 1.4; }
 .map-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+/* 도식 (viz.js) */
+.vz-box { position: relative; margin: 10px 0; padding: 10px 10px 6px; border: 1px solid var(--color-line); border-radius: var(--radius-row); background: var(--color-surface); }
+.ghost-tag { position: absolute; top: 6px; right: 8px; font-size: 11px; color: var(--color-text-muted); background: var(--color-bg); border: 1px dashed var(--color-border); padding: 0 6px; border-radius: var(--radius-pill); }
+.vz { width: 100%; height: auto; display: block; }
+.vz .g-bg { fill: var(--color-bg-section); } .vz .g-ln { stroke: var(--color-border); stroke-width: 2.5; }
+.vz .h-bg { fill: var(--color-surface); } .vz .h-ln { stroke: var(--color-text-muted); stroke-width: 1; opacity: .5; }
+.vz .l-bg { fill: var(--color-surface); } .vz .l-ln { stroke: var(--color-primary); stroke-width: 1.5; opacity: .5; }
+.vz .mk { fill: url(#ghost); stroke: var(--color-border); }
+.vz .mk-late { fill: url(#late); stroke: var(--color-border); stroke-dasharray: 3 2; }
+.vz .mk-emph { fill: var(--color-secondary-sky); stroke: var(--color-primary); stroke-dasharray: 3 2; }
+.vz .mk-rest { fill: url(#ghost); stroke: var(--color-border); }
+.vz .mk-real { fill: var(--color-primary); }
+.vz .base, .vz .zero { stroke: var(--color-text-muted); stroke-width: 1; }
+.vz .band { fill: var(--color-advisory-bg); } .vz .band-t { fill: var(--color-advisory-text); font-size: 10px; }
+.vz .ref { stroke: var(--color-text-muted); stroke-dasharray: 4 3; } .vz .ref-t { fill: var(--color-text-muted); font-size: 10px; }
+.vz .xl, .vz .yl, .vz .nl { fill: var(--color-text-muted); font-size: 10px; } .vz .cl { fill: var(--color-text); font-size: 12px; }
+.vz .ln-ghost, .spark .ln-ghost { fill: none; stroke: var(--color-border); stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linecap: round; }
+.vz .cell { stroke: none; } .vz .cell-hide { fill: url(#hide); stroke: var(--color-border); }
+.vz .g0, .sw.g0 { fill: var(--color-bg-section); background: var(--color-bg-section); }
+.vz .g1 { fill: var(--color-secondary-sky); } .vz .g2, .sw.g2 { fill: var(--color-secondary-sky); background: var(--color-secondary-sky); }
+.vz .g3 { fill: var(--color-border); } .vz .g4, .sw.g4 { fill: var(--color-text-muted); background: var(--color-text-muted); }
+.vz .cal { stroke: var(--color-surface); stroke-width: 1; } .vz .cal-t { fill: var(--color-text); font-size: 12px; font-weight: 700; pointer-events: none; }
+.vz .lvc-없음, .sw.lvc-없음 { fill: var(--color-success-bg); background: var(--color-success-bg); }
+.vz .lvc-예비특보, .sw.lvc-예비특보 { fill: var(--color-secondary-sky); background: var(--color-secondary-sky); }
+.vz .lvc-주의보, .sw.lvc-주의보 { fill: var(--color-accent); background: var(--color-accent); }
+.vz .lvc-경보, .sw.lvc-경보 { fill: var(--color-danger-bg); background: var(--color-danger-bg); }
+.vz .lvc-none, .sw.lvc-none { fill: var(--color-bg); background: var(--color-bg); stroke: var(--color-border); stroke-dasharray: 2 2; }
+.vz-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--color-text-muted); margin-top: 4px; }
+.vz-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -4px; border: 1px solid var(--color-border); }
+.vz-legend .sw-emph { background: var(--color-secondary-sky); border-color: var(--color-primary); }
+.vz-legend .sw-rest, .vz-legend .sw-late { background: repeating-linear-gradient(45deg, var(--color-bg-section) 0 3px, var(--color-border) 3px 5px); }
+.vz-legend .sw-hide { background: repeating-linear-gradient(135deg, var(--color-surface) 0 3px, var(--color-text-muted) 3px 4px); }
+.vz-note { font-size: 12px; color: var(--color-text-muted); margin-top: 6px; }
+.vz-multi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; }
+.vz-multi .vz-mt { font-size: 12px; font-weight: 700; }
+.vz-t td, .vz-t th { padding: 6px 10px; }
+.meters { display: grid; gap: 8px; padding: 4px 0; }
+.mt-row { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; font-size: 13px; }
+.mt-track { height: 10px; background: var(--color-bg-section); border-radius: var(--radius-pill); overflow: hidden; }
+.mt-fill { display: block; height: 100%; background: repeating-linear-gradient(45deg, var(--color-bg-section) 0 3px, var(--color-border) 3px 6px); }
+.mt-v { color: var(--color-text-muted); text-align: right; }
+.stat { display: grid; grid-template-columns: 1fr 180px; align-items: center; gap: 4px 12px; }
+.stat-l { font-size: 13px; color: var(--color-text-muted); grid-column: 1; } .stat-v { font-size: 24px; font-weight: 700; grid-column: 1; }
+.spark { grid-column: 2; grid-row: 1 / span 2; width: 180px; }
+.attn { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.attn li { display: grid; grid-template-columns: 70px auto 64px 1fr; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--color-line); border-radius: var(--radius-row); }
+.attn-n { font-weight: 700; } .attn-t { font-variant-numeric: tabular-nums; text-align: right; }
+.grid2 > .wide { grid-column: 1 / -1; }
+.vz-multi { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .vz-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vz .xl, .vz .yl, .vz .nl { font-size: 12px; } .vz .cl { font-size: 13px; }
+.vz .band-t, .vz .ref-t { font-size: 11px; }
+.vz-box .ghost-tag { z-index: 1; }

@@ -1,6 +1,7 @@
 // 관리자 화면 IA 초안 (기관·운영진 전용). 문구·구조는 ia.json, 이 파일은 그리기만
 // 수온은 관리자 API(/api/admin/water, X-Admin-Pin)에서. 연결 안 되면 ia.json 스냅샷
 import { API_BASE } from "../api.js";
+import { renderViz, alertCalendar } from "./viz.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -132,6 +133,15 @@ function kpiValue(k) {
   return k.value;
 }
 
+const RANK = { "경보": 4, "주의보": 3, "예비특보": 2, "없음": 1, "확인 필요": 0 };
+function attention() {
+  const rows = stationRows().slice().sort((a, b) => (RANK[b.level] ?? 0) - (RANK[a.level] ?? 0) || (b.temp ?? -99) - (a.temp ?? -99));
+  return `<ol class="attn">${rows.map((r) => `<li><span class="attn-n">${esc(r.name)}</span>
+    <span class="mx-lv lv-${esc(r.level)}">${esc(r.level)}</span><span class="attn-t">${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"}</span>
+    <span class="muted">${r.since ? esc(r.since) + "부터" : ""}</span></li>`).join("")}</ol>
+    <div class="src">${rows.every((r) => r.level === "없음") ? "지금은 특보 중인 권역이 없어요 · " : ""}${esc(dataLabel())}</div>`;
+}
+
 function overview(s) {
   const kpis = s.kpis.map((k) => {
     const v = kpiValue(k);
@@ -139,8 +149,8 @@ function overview(s) {
     return `<div class="card kpi"><div class="lb">${esc(k.label)}</div>
       <div class="v ${v == null ? "empty" : ""}">${v == null ? "연결 전" : esc(v)}</div>${badge(k.status)}<div class="nt">${esc(note)}</div></div>`;
   }).join("");
-  const blocks = s.blocks.map((b) => `<div class="card metric"><h3>${esc(b.title)}</h3><div class="form">${esc(b.form)}</div>
-    ${b.link ? `<p><a href="#${b.link}">자세히 보기 →</a></p>` : `<div class="wire">${esc(b.form)}</div>${badge(b.status)}`}</div>`).join("");
+  const blocks = s.blocks.map((b) => `<div class="card metric"><h3>${esc(b.title)}</h3>${badge(b.status)}<div class="form">${esc(b.form)}</div>
+    ${b.live === "attention" ? attention() : `<div class="wire">${esc(b.form)}</div>`}</div>`).join("");
   return head(s) + legend() + `<div class="kpis">${kpis}</div>` + jejuMap() + `<div class="grid2" style="margin-top:12px">${blocks}</div>` + stationTable();
 }
 
@@ -159,22 +169,42 @@ function stationTable() {
 function water(s) {
   const opts = (live ? live.stations.map((x) => `<option value="${esc(x.station_code)}">${esc(x.station_name)} — ${esc(IA.trend_live_label)}</option>`).join("") : "")
     + `<option value="example">${esc(IA.trend_example_label)}</option>`;
-  return head(s) + stationTable() + `<h2 class="sec">${esc(s.trend.title)}</h2>
+  return head(s) + `<h2 class="sec">관측소별 특보 단계 달력 (실데이터)</h2><div class="card" id="cal"><p class="src">불러오는 중…</p></div>
+    <div class="src">칸 하나 = 하루. 칸에 마우스를 올리면 그날 하루 최고 수온 · 단계 · 표로는 아래 '관측소 수온'과 추이 그래프</div>` + stationTable() + `<h2 class="sec">${esc(s.trend.title)}</h2>
     <div class="filters"><select id="trendSel" aria-label="관측소">${opts}</select></div>
     <div class="card chart" id="chart"></div>`;
 }
 
 function metrics(s) {
-  const cards = s.metrics.map((m) => `<div class="card metric"><h3>${esc(m.label)}</h3>${badge(m.status)}
-    <div class="wire">${esc(m.form)}</div><div class="tb">${esc(m.tables)}</div>${need(m.need)}</div>`).join("");
+  const cards = s.metrics.map((m) => `<div class="card metric${["multiples", "heat"].includes(m.viz?.type) ? " wide" : ""}"><h3>${esc(m.label)}</h3>${badge(m.status)}
+    <div class="form">${esc(m.form)}</div>${m.viz ? renderViz(m.viz) : `<div class="wire">${esc(m.form)}</div>`}
+    <div class="tb">쓰는 표: ${esc(m.tables)}</div>${need(m.need)}</div>`).join("");
   return head(s) + legend() + `<div class="grid2">${cards}</div>`;
 }
 
 function rules(s) {
   const cards = s.rules.map((r) => `<div class="card metric rule"><h3>${esc(r.label)}</h3>${badge(r.status)}
-    <p class="tb" style="font-size:14px">${esc(r.text)}</p>${need(r.need)}</div>`).join("");
-  return head(s) + legend() + `<div class="grid2">${cards}</div>` +
+    <p class="tb" style="font-size:14px">${esc(r.text)}</p>${r.viz ? renderViz(r.viz) : ""}${need(r.need)}</div>`).join("");
+  return head(s) + legend() + (s.live ? opsLive() : "") + `<div class="grid2">${cards}</div>` +
     `<p class="src">${esc(IA.needs_title)} — <a href="${esc(IA.doc_link)}" target="_blank" rel="noopener">${esc(IA.doc_label)}</a></p>`;
+}
+
+function opsLive() { // 운영: 관측소별 마지막 관측과 늦음 (실데이터)
+  const now = Date.now();
+  const rows = (live ? live.stations : []).map((x) => {
+    const h = x.checked_at ? (now - new Date(x.checked_at).getTime()) / 36e5 : null;
+    const st = h == null ? "모름" : h > 24 ? "갱신 늦음" : h > 2 ? "조금 늦음" : "정상";
+    return `<tr><td>${esc(x.station_name)}</td><td>${esc(x.station_code)}</td><td>${esc((x.checked_at || "—").replace("T", " ").slice(0, 16))}</td>
+      <td class="num">${h == null ? "—" : h.toFixed(1) + "시간 전"}</td><td><span class="badge ${st === "정상" ? "ok" : st === "모름" ? "missing" : "calc"}">${st}</span></td></tr>`;
+  }).join("");
+  const map = (IA.station_map || []).map((m) => `<tr><td>${esc(m.areas)}</td><td>${esc(m.station)}</td></tr>`).join("");
+  return `<h2 class="sec">수온 수집 상태 (실데이터)</h2>
+    ${live ? `<table class="t"><thead><tr><th>관측소</th><th>코드</th><th>마지막 관측</th><th style="text-align:right">지난 시간</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<p class="src warn">${esc(dataLabel())}</p>`}
+    <div class="src">1시간마다 받아요 · 2시간 넘으면 '조금 늦음', 24시간 넘으면 '갱신 늦음'</div>
+    <h2 class="sec">어가 → 관할 관측소 (임시 기준, backend/water.py)</h2>
+    <table class="t"><thead><tr><th>어가 주소에 이 말이 있으면</th><th>관할 관측소</th></tr></thead><tbody>${map}</tbody></table>
+    <h2 class="sec">정할 것</h2>`;
 }
 
 // ---------- 수온 추이 (한 줄, 특보 기간은 바탕 띠, 25·28℃ 기준선) ----------
@@ -252,6 +282,18 @@ async function showTrend() {
   catch (e) { $("#chart").innerHTML = `<p class="src warn">수온 추이를 불러오지 못했어요 (${esc(e.message)})</p>`; }
 }
 
+async function showCalendar() {
+  const el = $("#cal");
+  if (!live) { el.innerHTML = `<p class="src warn">${esc(dataLabel())}</p>`; return; }
+  try {
+    const series = await Promise.all(live.stations.map(async (x) => {
+      const h = await adminGet(`/api/admin/water/history?station_code=${encodeURIComponent(x.station_code)}&days=30`);
+      return { name: h.station_name, days: h.days };
+    }));
+    el.innerHTML = alertCalendar(series);
+  } catch (e) { el.innerHTML = `<p class="src warn">달력을 불러오지 못했어요 (${esc(e.message)})</p>`; }
+}
+
 // ---------- 그리기 ----------
 function render() {
   const id = location.hash.slice(1) || IA.screens[0].id;
@@ -263,6 +305,7 @@ function render() {
     v.innerHTML = water(s);
     $("#trendSel").addEventListener("change", showTrend);
     showTrend();
+    showCalendar();
   } else if (s.metrics) v.innerHTML = metrics(s);
   else v.innerHTML = rules(s);
   document.title = `${s.label} · ${IA.title}`;

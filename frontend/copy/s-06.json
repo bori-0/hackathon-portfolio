@@ -1,4 +1,10 @@
 {
   "title": "신고 안내",
-  "desc": "남은 기한, 신고처, 서류"
+  "desc": "남은 기한, 신고처, 서류",
+  "local_report": "읍·면·동 신고",
+  "city_report": "시 신고",
+  "report_timing_local": "지체 없이",
+  "report_timing_city": "재난 종료 후 10일 이내",
+  "documents_title": "필요 서류",
+  "needs_check": "확인 필요"
 }

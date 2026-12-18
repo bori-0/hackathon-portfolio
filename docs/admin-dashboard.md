@@ -21,7 +21,8 @@
 - API: `backend/routes/admin_water.py`
   - `GET /api/admin/water` → `{stations: [{station_code, station_name, water_temp, alert_level, alert_since, checked_at, lat, lon, farm_count}], source, checked_at}`
   - `GET /api/admin/water/history?station_code=DT_0010&days=30` → `{station_code, station_name, days: [{date, water_temp, alert_level}], source}`
-  - 머리글 `X-Admin-Pin` = `.env`의 `ADMIN_PIN` (비어 있으면 503 — 아무도 못 엶, 틀리면 401). 화면은 PIN을 탭 닫으면 지워지는 sessionStorage에만 둠
+  - 시안 단계: `ADMIN_PIN`이 비어 있으면 **PIN 없이 열림** (지금은 공개 관측값만). 넣으면 머리글 `X-Admin-Pin`이 같아야 함(틀리면 401), 화면에 PIN 칸이 나타남 (sessionStorage에만 둠)
+  - ⚠ 어가 기록 통계(폐사·신고 등)를 붙이기 전에 반드시 `ADMIN_PIN` 켜기
   - PIN이 없거나 연결이 안 되면 화면은 2026-12-18 스냅샷을 '연결 안 됨' 표시와 함께 보여 줌
 
 ## 만들 때 할 일 (남은 것)

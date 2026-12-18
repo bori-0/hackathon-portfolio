@@ -30,9 +30,10 @@ async function adminGet(path) {
 }
 
 async function loadLive() {
-  if (!sessionStorage.getItem(PIN_KEY)) { live = null; liveErr = IA.pin.need; return; }
   try { live = await adminGet("/api/admin/water"); liveErr = ""; }
   catch (e) { live = null; liveErr = e.message; }
+  // PIN을 켠 서버에서만 PIN 칸을 보여 줌 (시안 단계는 PIN 없이 열림)
+  const box = $(".adm-pin"); if (box) box.hidden = !/PIN/.test(liveErr);
 }
 
 function pinBar() {

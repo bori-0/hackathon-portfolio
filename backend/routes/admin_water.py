@@ -2,7 +2,8 @@
 관리자(기관·운영진) 전용 수온 API — 어민 앱에서 부르지 않는다.
     GET /api/admin/water                          관측소 전체 최근 수온·특보 단계
     GET /api/admin/water/history?station_code=&days=30   관측소 날짜별 하루 최고 수온·단계
-접근: 요청 머리글 X-Admin-Pin 이 .env의 ADMIN_PIN 과 같아야 함 (ADMIN_PIN이 비어 있으면 아무도 못 연다)
+접근 (시안 단계): .env의 ADMIN_PIN이 비어 있으면 PIN 없이 열림. 넣으면 머리글 X-Admin-Pin이 같아야 함
+  → 지금은 공개 관측값(수온)만 내보내서 PIN 없이 둔다. 어가 기록 통계 API를 붙이기 전에 반드시 ADMIN_PIN 켜기
 연결 약속: project.json api에 아직 없음 (기획에 추가 요청) — docs/admin-dashboard.md
 """
 import hmac
@@ -19,8 +20,8 @@ SOURCE = "국립해양조사원 조위관측소 (1시간마다 수집) · 특보
 
 def _check_pin(pin: str | None):
     want = os.environ.get("ADMIN_PIN", "")
-    if not want:
-        raise HTTPException(503, "관리자 PIN이 설정되지 않았어요 (.env의 ADMIN_PIN)")
+    if not want:  # 시안 단계: PIN 없이 열림
+        return
     if not pin or not hmac.compare_digest(pin.encode(), want.encode()):
         raise HTTPException(401, "관리자 PIN이 맞지 않아요")
 

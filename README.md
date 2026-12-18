@@ -70,7 +70,7 @@ python scripts/load_jeju_words.py                            # 표를 비우고 
 
 - 키가 없거나 쌓인 값이 없으면 `/api/status`가 `alert_level: "확인 필요"`(X-Mock 붙음)를 돌려줘요 → 화면은 수온 대신 '확인 필요'를 보여 주기.
 - 화면 출처는 "국립해양조사원 ○○ 조위관측소"로 나가요 (공공저작물 출처표시).
-- **관리자 화면** (기관·운영진 전용, 어민은 안 봄): http://localhost:5500/admin/ — `.env`에 `ADMIN_PIN=`을 넣고 서비스 재시작 후 화면 위 PIN 칸에 입력. 설명: `docs/admin-dashboard.md`
+- **관리자 화면** (기관·운영진 전용, 어민은 안 봄): http://localhost:5500/admin/ — 시안 단계라 PIN 없이 열려요 (`ADMIN_PIN`을 넣으면 PIN 칸이 나타남, 어가 통계를 붙이기 전엔 꼭 켜기). 설명: `docs/admin-dashboard.md`
 
 ## 실행
 

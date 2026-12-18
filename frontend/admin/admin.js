@@ -62,6 +62,68 @@ function stationRows() {
 const dataLabel = () => (live ? `${IA.pin.ok} · ${(live.checked_at || "").replace("T", " ").slice(0, 16)}`
   : `${IA.pin.fallback} (${liveErr})`);
 
+
+// ---------- 제주 지도 (관측소 핀) ----------
+// 위치는 관측소 위경도로 계산 (가로 1° ≈ 93km, 세로 1° ≈ 111km 비율 그대로). 추자도는 멀어서 왼쪽 위 작은 상자로
+const POS = { DT_0004: [33.5275, 126.54305], DT_0010: [33.24, 126.56166], DT_0022: [33.47472, 126.92777], DT_0023: [33.21444, 126.25111], DT_0021: [33.96194, 126.30027] };
+const COAST = [[126.16,33.32],[126.17,33.28],[126.24,33.22],[126.30,33.20],[126.40,33.225],[126.48,33.23],[126.56,33.235],[126.65,33.255],
+  [126.74,33.28],[126.83,33.32],[126.90,33.38],[126.94,33.45],[126.90,33.50],[126.84,33.53],[126.76,33.555],[126.66,33.545],[126.58,33.52],
+  [126.50,33.515],[126.42,33.49],[126.33,33.455],[126.25,33.42],[126.19,33.37]];
+const LON0 = 125.97, LAT1 = 33.68;
+const px = ([lat, lon]) => [(lon - LON0) * 800, (LAT1 - lat) * 955];
+
+function smooth(pts) { // 닫힌 Catmull-Rom → 부드러운 해안선
+  const n = pts.length; let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + "Z";
+}
+
+function jejuMap() {
+  const W = 880, H = 520;
+  const rows = stationRows();
+  const island = smooth(COAST.map(([lon, lat]) => px([lat, lon])));
+  const pin = (r) => {
+    let [x, y] = r.code === "DT_0021" ? [120, 92] : px(POS[r.code]);
+    const label = `${r.name} ${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"}`;
+    const w = label.length * 13 + 26, up = r.code === "DT_0010" || r.code === "DT_0023" ? 1 : -1; // 남쪽 핀은 글상자를 아래로
+    const bx = Math.min(Math.max(x - w / 2, 6), W - w - 6), by = up > 0 ? y + 8 : y - 74;
+    return `<g class="pin" data-code="${esc(r.code)}" tabindex="0">
+      <path class="pin-mark" d="M${x},${y} c-7,-10 -11,-15 -11,-21 a11,11 0 1 1 22,0 c0,6 -4,11 -11,21z"/>
+      <circle class="pin-hole" cx="${x}" cy="${y - 21}" r="4"/>
+      <rect class="pin-box" x="${bx}" y="${by}" width="${w}" height="34" rx="10"/>
+      <text class="pin-name" x="${bx + 12}" y="${by + 22}">${esc(r.name)} <tspan class="pin-temp">${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"}</tspan></text>
+      <rect class="pin-lv lv-${esc(r.level)}" x="${bx + w - 10}" y="${by + 6}" width="4" height="22" rx="2"/>
+    </g>`;
+  };
+  const chuja = `<rect class="inset" x="30" y="10" width="180" height="110" rx="12"/><text class="inset-t" x="44" y="112">${esc(IA.map.chuja)}</text>`;
+  const when = live ? (live.checked_at || "").replace("T", " ").slice(0, 16) + " 관측" : esc(IA.pin.fallback);
+  return `<div class="card map-card">
+    <div class="map-head"><b>🌡 ${esc(IA.map.title)}</b><span>${when}</span></div>
+    <svg class="jeju" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IA.map.title)} — 관측소 5곳">
+      <path class="sea-ring" d="${island}"/><path class="land" d="${island}"/>
+      <ellipse class="halla" cx="${px([33.362, 126.533])[0]}" cy="${px([33.362, 126.533])[1]}" rx="60" ry="30"/>
+      ${chuja}${rows.map(pin).join("")}
+    </svg>
+    <div class="map-foot"><span class="src">${esc(IA.map.note)} · 핀 옆 세로 막대 색 = 특보 단계 (없음·예비특보·주의보·경보), 표는 아래</span>
+      <a href="#water">${esc(IA.map.more)}</a></div></div>`;
+}
+
+function bindMap() {
+  const tip = $("#tip"); const by = Object.fromEntries(stationRows().map((r) => [r.code, r]));
+  document.querySelectorAll(".pin").forEach((g) => {
+    const show = (e) => { const r = by[g.dataset.code];
+      tip.innerHTML = `<b>${esc(r.name)}</b> (${esc(r.code)})<br>수온 ${r.temp == null ? "—" : r.temp.toFixed(1) + "℃"} · ${esc(r.level)}${r.since ? `<br>${esc(r.since)}부터` : ""}${r.farms == null ? "" : `<br>관할 어가 ${r.farms}곳`}`;
+      const b = g.getBoundingClientRect(); tip.hidden = false;
+      tip.style.left = (e?.clientX ?? b.right) + 14 + "px"; tip.style.top = (e?.clientY ?? b.top) + 14 + "px"; };
+    g.addEventListener("mousemove", show); g.addEventListener("focus", () => show());
+    g.addEventListener("mouseleave", () => (tip.hidden = true)); g.addEventListener("blur", () => (tip.hidden = true));
+  });
+}
+
 // ---------- 화면 조각 ----------
 function nav(cur) {
   $("#nav").innerHTML = IA.groups.map((g) =>
@@ -95,7 +157,7 @@ function overview(s) {
   }).join("");
   const blocks = s.blocks.map((b) => `<div class="card metric"><h3>${esc(b.title)}</h3><div class="form">${esc(b.form)}</div>
     ${b.link ? `<p><a href="#${b.link}">자세히 보기 →</a></p>` : `<div class="wire">${esc(b.form)}</div>${badge(b.status)}`}</div>`).join("");
-  return head(s) + legend() + `<div class="kpis">${kpis}</div><div class="grid2">${blocks}</div>` + stationTable();
+  return head(s) + legend() + `<div class="kpis">${kpis}</div>` + jejuMap() + `<div class="grid2" style="margin-top:12px">${blocks}</div>` + stationTable();
 }
 
 function stationTable() {
@@ -212,7 +274,7 @@ function render() {
   const s = IA.screens.find((x) => x.id === id) || IA.screens[0];
   nav(s.id);
   const v = $("#view");
-  if (s.id === "overview") v.innerHTML = overview(s);
+  if (s.id === "overview") { v.innerHTML = overview(s); bindMap(); }
   else if (s.id === "water") {
     v.innerHTML = water(s);
     $("#trendSel").addEventListener("change", showTrend);

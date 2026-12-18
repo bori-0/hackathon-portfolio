@@ -87,3 +87,26 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .filters { display: flex; gap: 8px; margin-bottom: 10px; }
 .filters select { min-width: 260px; font: inherit; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); }
 .adm-pin[hidden] { display: none; }
+/* 제주 지도 (관측소 핀) */
+.map-card { padding: 16px 16px 12px; background: var(--color-bg-section); }
+.map-head { display: inline-flex; gap: 10px; align-items: center; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill); padding: 6px 16px; font-size: 14px; }
+.map-head span { color: var(--color-text-muted); font-size: 13px; border-left: 1px solid var(--color-border); padding-left: 10px; }
+.jeju { width: 100%; height: auto; display: block; }
+.jeju .sea-ring { fill: none; stroke: var(--color-secondary-sky); stroke-width: 26; stroke-linejoin: round; }
+.jeju .land { fill: var(--color-secondary-sand); stroke: var(--color-border-sand); stroke-width: 2; }
+.jeju .halla { fill: var(--color-secondary-sage); stroke: var(--color-border-sage); stroke-width: 2; }
+.jeju .inset { fill: var(--color-surface); stroke: var(--color-border); stroke-dasharray: 5 4; opacity: .7; }
+.jeju .inset-t { fill: var(--color-text-muted); font-size: 12px; }
+.jeju .pin { cursor: pointer; outline: none; }
+.jeju .pin-mark { fill: var(--color-danger-text); }
+.jeju .pin-hole { fill: var(--color-surface); }
+.jeju .pin-box { fill: var(--color-surface); stroke: var(--color-border); }
+.jeju .pin:hover .pin-box, .jeju .pin:focus .pin-box { stroke: var(--color-primary); stroke-width: 2; }
+.jeju .pin-name { fill: var(--color-text); font-size: 17px; font-weight: 700; }
+.jeju .pin-temp { fill: var(--color-danger-text); }
+.jeju .pin-lv.lv-없음 { fill: var(--color-success-text); }
+.jeju .pin-lv.lv-예비특보 { fill: var(--color-pre-alert-text); }
+.jeju .pin-lv.lv-주의보 { fill: var(--color-advisory-text); }
+.jeju .pin-lv.lv-경보 { fill: var(--color-danger-text); }
+.map-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }

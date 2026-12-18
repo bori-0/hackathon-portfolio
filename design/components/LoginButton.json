@@ -1,0 +1,12 @@
+{
+  "name": "소셜 로그인 버튼",
+  "file_name": "LoginButton",
+  "variants": "카카오 · 구글 · 네이버",
+  "screens": "A-05",
+  "note": "각 서비스의 로그인 버튼 규정을 따라야 하는지는 개발·디자인 확인 [확인 필요]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-19T00:50:42+09:00"
+}

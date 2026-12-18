@@ -84,9 +84,27 @@
     "made": false
   },
   {
+    "name": "소셜 로그인 버튼",
+    "file": "LoginButton",
+    "variants": "카카오 · 구글 · 네이버",
+    "made": false
+  },
+  {
+    "name": "인증번호 입력",
+    "file": "Component19",
+    "variants": "[미정]",
+    "made": false
+  },
+  {
     "name": "입력창",
     "file": "Input",
     "variants": "기본 · 포커스 · 오류",
+    "made": false
+  },
+  {
+    "name": "체크박스 (약관 동의)",
+    "file": "Checkbox",
+    "variants": "[미정]",
     "made": false
   },
   {
@@ -99,6 +117,12 @@
     "name": "하단 탭 바",
     "file": "BottomTabBar",
     "variants": "탭 3개 · 선택됨 / 선택 안 됨",
+    "made": false
+  },
+  {
+    "name": "확인 창",
+    "file": "Component20",
+    "variants": "[미정]",
     "made": false
   }
 ]

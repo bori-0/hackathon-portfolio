@@ -40,7 +40,6 @@ function busyLabel(path, method) {
 function busyEls() {
   let bar = document.getElementById("busy-bar"), chip = document.getElementById("busy");
   const top = document.querySelector("header.top");
-  if (!bar && top) { bar = document.createElement("div"); bar.id = "busy-bar"; bar.className = "busy-bar"; top.append(bar); }
   if (!chip) {
     const clock = document.getElementById("clock");
     if (clock) { chip = document.createElement("div"); chip.id = "busy"; chip.className = "busy"; chip.setAttribute("role", "status"); clock.before(chip); }
@@ -50,9 +49,10 @@ function busyEls() {
 function busyRender() {
   const { bar, chip } = busyEls();
   const now = Date.now();
-  const shown = [...BUSY.list.values()].filter((b) => now - b.t0 >= 250).sort((a, b) => a.t0 - b.t0);
+  // 상단 로딩 칩은 "체크리스트 확인 중"만 표시
+  const shown = [...BUSY.list.values()].filter((b) => now - b.t0 >= 250 && b.label === "체크리스트 확인 중").sort((a, b) => a.t0 - b.t0);
   const on = shown.length > 0;
-  bar?.classList.toggle("on", on);
+  bar?.remove(); // 헤더 아래 움직이는 로딩 바 사용 안 함
   if (chip) {
     chip.classList.toggle("on", on);
     if (on) {

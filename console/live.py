@@ -52,6 +52,7 @@ SKIP_NAMES = {".gitkeep", ".DS_Store", "Thumbs.db"}
 INTERVAL = 1.5
 
 _lock = threading.RLock()
+_subs_lock = threading.Lock()   # 알림 구독 목록 전용. 동기화(_lock, DB 왕복 수 초)와 분리해야 SSE 연결이 서버 전체를 멈추지 않는다
 _wake = threading.Event()
 _subs: list[queue.Queue] = []
 _status = {"enabled": False, "ok": None, "error": "", "last_sync": None, "last_rev": 0, "uploaded": 0, "downloaded": 0,
@@ -136,19 +137,19 @@ def _db_id() -> str:
 # ------------------------------------------------------------------ 알림 (편집툴 화면의 SSE로)
 def subscribe() -> queue.Queue:
     qq: queue.Queue = queue.Queue(maxsize=200)
-    with _lock:
+    with _subs_lock:
         _subs.append(qq)
     return qq
 
 
 def unsubscribe(qq: queue.Queue) -> None:
-    with _lock:
+    with _subs_lock:
         if qq in _subs:
             _subs.remove(qq)
 
 
 def publish(event: dict) -> None:
-    with _lock:
+    with _subs_lock:
         for qq in list(_subs):
             try:
                 qq.put_nowait(event)

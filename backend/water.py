@@ -40,6 +40,14 @@ REGION_STATION = [
     (("애월", "조천", "제주"), "DT_0004"),
 ]
 DEFAULT_STATION = "DT_0004"
+# 관측소 위치 (위도, 경도) — API 응답 lat·lot, 2026-12-18 확인
+STATION_POS = {
+    "DT_0004": (33.5275, 126.54305),
+    "DT_0010": (33.24, 126.56166),
+    "DT_0022": (33.47472, 126.92777),
+    "DT_0023": (33.21444, 126.25111),
+    "DT_0021": (33.96194, 126.30027),
+}
 
 # 특보 기준 (CLAUDE.md 0장): 예비특보 25℃, 주의보 28℃, 경보 28℃ 3일 이상
 PRE_ALERT, WATCH = 25.0, 28.0
@@ -203,6 +211,36 @@ def current(farm_id: str | int | None) -> dict | None:
         "source": SOURCE.format(name=name) + " (바다 수온, 특보 단계는 하루 최고 수온으로 앱이 계산)",
         "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
     }
+
+
+def all_stations() -> list[dict]:
+    """관리자용: 관측소 전체의 최근 수온·단계 (관할 어가 수 포함)."""
+    out = []
+    with connect() as c:
+        farms = c.execute("select region from farms").fetchall()
+        for code, name in STATIONS.items():
+            last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and water_temp is not null "
+                             "order by observed_at desc limit 1", (code,)).fetchone()
+            judged = judge_days(_daily(c, code))
+            since = level_since(judged)
+            lat, lon = STATION_POS.get(code, (None, None))
+            out.append({
+                "station_code": code, "station_name": name,
+                "water_temp": float(last["water_temp"]) if last else None,
+                "alert_level": judged[-1][2] if judged else "확인 필요",
+                "alert_since": since.isoformat() if since else None,
+                "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes") if last else None,
+                "lat": lat, "lon": lon,
+                "farm_count": sum(1 for f in farms if station_for(f["region"]) == code),
+            })
+    return out
+
+
+def history(code: str, days: int = 30) -> list[dict]:
+    """관리자용: 관측소 날짜별 하루 최고 수온과 단계."""
+    with connect() as c:
+        judged = judge_days(_daily(c, code, days))
+    return [{"date": d.isoformat(), "water_temp": t, "alert_level": lv} for d, t, lv in judged]
 
 
 def temp_for(farm_id: int, day: dt.date) -> dict | None:

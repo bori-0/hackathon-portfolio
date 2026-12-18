@@ -25,3 +25,5 @@ services:
         value: "300"
       - key: OBSERVATION_API_KEY
         sync: false
+      - key: ADMIN_PIN
+        sync: false

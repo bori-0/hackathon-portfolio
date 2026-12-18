@@ -1,6 +1,6 @@
-# 관리자 대시보드 (나중 단계) — 만들 때 참고
+# 관리자 대시보드 — 만들 때 참고
 
-> 담당: 정사무엘 · 단계: 필수 기능(F-01~F-05)이 다 돈 다음
+> 담당: 정사무엘 · 단계: IA 초안 화면 + 수온 API 완료 (feat/admin-dashboard), 나머지 통계는 필수 기능 뒤
 > 관리자 대시보드 = **기관·운영진이 보는 통계 화면. 어민은 보지 않아요.**
 
 ## 어민 화면과 나누는 기준
@@ -10,12 +10,24 @@
 | 수온 | 양식장 주소 기준 **관할 관측소 1곳**만 | **관측소 전체** (제주·서귀포·성산포·모슬포·추자도) |
 | 특보 단계 | 내 관할 단계와 시작일 | 관측소별 단계·시작일, 날짜별 추이 |
 | 그 밖 | 오늘 할 일·기록·신고 안내 | 통계 (폐사 집계 등, 아래 '기관 통계 매핑' 문서) |
-| API | `GET /api/status` (이미 있음) | `GET /api/admin/...` (새로 만들기) |
+| API | `GET /api/status` (이미 있음) | `GET /api/admin/water` (수온, 완료) · 통계 API는 남음 |
 
-## 만들 때 할 일
+## 지금 된 것
+
+- 화면: `frontend/admin/` (어민 앱과 따로, 링크 없음) → 개발 중 http://localhost:5500/admin/
+  - A-01 전체 현황 · A-02 수온·특보 · A-03~A-07 기관별 통계(①~⑤) · A-08 데이터 동의·품질 · A-09 운영 설정 (ID는 임시, 기획 확정 필요)
+  - 문구·구조는 `frontend/admin/ia.json` (초안이라 여기, 확정되면 `frontend/copy/`로 옮기기 — 디자인과)
+  - 지표마다 데이터 상태(✓ 바로 / △ 계산 / ✕ 칸 없음)와 쓰는 표, 부족한 정보 번호
+- API: `backend/routes/admin_water.py`
+  - `GET /api/admin/water` → `{stations: [{station_code, station_name, water_temp, alert_level, alert_since, checked_at, lat, lon, farm_count}], source, checked_at}`
+  - `GET /api/admin/water/history?station_code=DT_0010&days=30` → `{station_code, station_name, days: [{date, water_temp, alert_level}], source}`
+  - 머리글 `X-Admin-Pin` = `.env`의 `ADMIN_PIN` (비어 있으면 503 — 아무도 못 엶, 틀리면 401). 화면은 PIN을 탭 닫으면 지워지는 sessionStorage에만 둠
+  - PIN이 없거나 연결이 안 되면 화면은 2026-12-18 스냅샷을 '연결 안 됨' 표시와 함께 보여 줌
+
+## 만들 때 할 일 (남은 것)
 
 1. **화면 등록**: 기획에 화면 ID를 받아 `project.json` screens에 추가 (어민 화면 S-01~S-11과 따로)
-2. **연결 약속 추가** (`project.json` api — 기획 파일이라 PR로 요청). 제안 모양:
+2. **연결 약속 추가** (`project.json` api — 기획 파일이라 PR로 요청). 수온 API는 위 모양으로 만들어 둠:
    ```
    GET /api/admin/water
    stations: [{ station_code, station_name, water_temp, alert_level, alert_since, checked_at, lat, lon, farm_count }]
@@ -24,7 +36,8 @@
    ```
    - 날짜별 추이가 필요하면 `GET /api/admin/water/history?station_code=&days=` (water_status 날짜별 줄)
 3. **접근 제한**: 어민 앱에서 열리면 안 됨
-   - 운영진 PIN/키는 `.env`에만 (예: `ADMIN_PIN`), 요청 머리글로 확인. 어민 앱 코드에 관리자 주소·키를 넣지 않기
+   - ✅ 수온 API는 `ADMIN_PIN` 머리글 확인 완료. 다른 관리자 API도 같은 방식으로. 어민 앱 코드에 관리자 주소·키를 넣지 않기
+   - 배포 때는 운영진만 아는 긴 PIN, 여러 번 틀리면 막기(아직 없음)
    - 개인정보(사업자번호·주소·이름)는 화면에 그대로 보이지 않게, 작은 집단(어가 수가 적은 지역)은 숨기기 — 기관 통계 문서의 '정해야 할 것' 참고
 4. **새 파일로**: `backend/routes/admin_water.py` (공용 파일 `backend/main.py`·`routes/__init__.py` 고치지 않기)
 

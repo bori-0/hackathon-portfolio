@@ -1,0 +1,280 @@
+"""관측소 수온 받기·쌓기와 특보 단계 판정 (F-01). 판정은 코드가 한다 (AI 아님).
+
+출처: 국립해양조사원 조위관측소 최신 관측데이터 (공공데이터포털, 공공저작물 출처표시 1유형)
+키: .env의 OBSERVATION_API_KEY (코드·로그에 값을 남기지 않는다)
+
+- 1시간마다 제주 관측소 5곳의 지난 며칠치 1시간 간격 수온을 받아 water_obs에 쌓는다
+- 날짜별 하루 최고 수온으로 단계를 판정해 water_status에 날짜별 한 줄로 남긴다
+- 받아 오지 못하면 마지막으로 쌓인 값을 그대로 쓴다 (N-02)
+
+손으로 돌리기:  python -m backend.water --days 7
+"""
+import datetime as dt
+import json
+import os
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+from .db import connect
+
+API_URL = "https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService"
+SOURCE = "국립해양조사원 {name} 조위관측소"
+KST = dt.timezone(dt.timedelta(hours=9))
+
+# 제주 조위관측소 (2026-12-18 API로 확인)
+STATIONS = {
+    "DT_0004": "제주",
+    "DT_0010": "서귀포",
+    "DT_0022": "성산포",
+    "DT_0023": "모슬포",
+    "DT_0021": "추자도",
+}
+# 어가 지역(읍·면) → 가까운 관측소. 임시 기준: 기획 확정 전 (확인 필요)
+REGION_STATION = [
+    (("한림", "한경", "대정", "안덕", "모슬포"), "DT_0023"),
+    (("성산", "구좌", "표선", "우도"), "DT_0022"),
+    (("서귀포", "남원", "중문"), "DT_0010"),
+    (("추자",), "DT_0021"),
+    (("애월", "조천", "제주"), "DT_0004"),
+]
+DEFAULT_STATION = "DT_0004"
+
+# 특보 기준 (CLAUDE.md 0장): 예비특보 25℃, 주의보 28℃, 경보 28℃ 3일 이상
+PRE_ALERT, WATCH = 25.0, 28.0
+WARNING_DAYS = 3
+LEVEL_NONE = "없음"
+
+COLLECT_EVERY_SEC = int(os.environ.get("WATER_COLLECT_MIN", "60")) * 60
+BACKFILL_DAYS = 4  # 경보(3일 연속) 판정에 필요한 날 + 하루 여유
+
+_lock = threading.Lock()
+_last_collect = 0.0
+_last_error = ""
+
+
+# ---------- 판정 (순수 함수) ----------
+
+def day_level(temp: float | None, streak_ge_watch: int) -> str:
+    """하루 최고 수온과 '28℃ 이상 연속 날 수(오늘 포함)'로 단계 판정."""
+    if temp is None:
+        return LEVEL_NONE
+    if temp >= WATCH and streak_ge_watch >= WARNING_DAYS:
+        return "경보"
+    if temp >= WATCH:
+        return "주의보"
+    if temp >= PRE_ALERT:
+        return "예비특보"
+    return LEVEL_NONE
+
+
+def judge_days(daily: list[tuple[dt.date, float]]) -> list[tuple[dt.date, float, str]]:
+    """날짜순 (날짜, 하루 최고 수온) → (날짜, 수온, 단계). 날짜가 비면 연속이 끊긴 것으로 본다."""
+    out, streak, prev = [], 0, None
+    for d, t in sorted(daily):
+        contiguous = prev is not None and (d - prev).days == 1
+        streak = (streak + 1 if contiguous else 1) if t >= WATCH else 0
+        out.append((d, t, day_level(t, streak)))
+        prev = d
+    return out
+
+
+def level_since(judged: list[tuple[dt.date, float, str]]) -> dt.date | None:
+    """마지막 날 단계가 시작된 날 (같은 단계가 이어진 첫날)."""
+    if not judged or judged[-1][2] == LEVEL_NONE:
+        return None
+    level, since, prev = judged[-1][2], judged[-1][0], judged[-1][0]
+    for d, _, lv in reversed(judged[:-1]):
+        if lv != level or (prev - d).days != 1:
+            break
+        since, prev = d, d
+    return since
+
+
+def station_for(region: str | None) -> str:
+    for words, code in REGION_STATION:
+        if region and any(w in region for w in words):
+            return code
+    return DEFAULT_STATION
+
+
+# ---------- 받기 ----------
+
+def fetch_day(code: str, day: dt.date) -> list[dict]:
+    key = os.environ.get("OBSERVATION_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError(".env에 OBSERVATION_API_KEY가 없어요")
+    q = urllib.parse.urlencode({"serviceKey": key, "obsCode": code, "reqDate": day.strftime("%Y%m%d"),
+                                "min": "60", "numOfRows": "300", "pageNo": "1", "type": "json"})
+    try:
+        with urllib.request.urlopen(f"{API_URL}?{q}", timeout=20) as r:
+            body = json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # 주소에 키가 들어 있어서 예외 글을 그대로 남기지 않는다
+        raise RuntimeError(f"관측소 API 호출 실패 ({code}, {type(e).__name__})") from None
+    head = body.get("header") or {}
+    if head.get("resultCode") != "00":
+        raise RuntimeError(f"관측소 API 오류 ({code}): {head.get('resultMsg')}")
+    items = ((body.get("body") or {}).get("items") or {}).get("item") or []
+    rows = []
+    for it in items:
+        if it.get("wtem") is None:
+            continue
+        at = dt.datetime.strptime(it["obsrvnDt"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+        rows.append({"code": code, "name": STATIONS.get(code, it.get("obsvtrNm") or code), "at": at,
+                     "temp": float(it["wtem"]), "sal": it.get("slntQty")})
+    return rows
+
+
+def collect(days: int = BACKFILL_DAYS, codes=None) -> dict:
+    """관측소별로 오늘 포함 days일치를 받아 water_obs에 쌓고 water_status를 다시 계산한다."""
+    global _last_collect, _last_error
+    codes = list(codes or STATIONS)
+    today = dt.datetime.now(KST).date()
+    got, errors = 0, []
+    with _lock:
+        with connect() as c:
+            for code in codes:
+                rows = []
+                for i in range(days):
+                    try:
+                        rows += fetch_day(code, today - dt.timedelta(days=i))
+                    except RuntimeError as e:
+                        errors.append(str(e))
+                if rows:
+                    with c.cursor() as cur:
+                        cur.executemany(
+                            "insert into water_obs (station_code, station_name, observed_at, water_temp, salinity) "
+                            "values (%(code)s, %(name)s, %(at)s, %(temp)s, %(sal)s) "
+                            "on conflict (station_code, observed_at) do update set water_temp = excluded.water_temp, "
+                            "salinity = excluded.salinity, fetched_at = now()", rows)
+                    got += len(rows)
+                _refresh_status(c, code)
+        _last_collect = time.time()
+        _last_error = "; ".join(errors[:3])
+    return {"rows": got, "errors": errors}
+
+
+def _daily(c, code: str, days: int = 30) -> list[tuple[dt.date, float]]:
+    rows = c.execute(
+        "select (observed_at at time zone 'Asia/Seoul')::date d, max(water_temp) t from water_obs "
+        "where station_code = %s and observed_at > now() - make_interval(days => %s) and water_temp is not null "
+        "group by 1 order by 1", (code, days)).fetchall()
+    return [(r["d"], float(r["t"])) for r in rows]
+
+
+def _refresh_status(c, code: str):
+    """water_status에 관측소(region=관측소 이름)·날짜별 한 줄 (있으면 고쳐 쓰기)."""
+    name = STATIONS.get(code, code)
+    judged = judge_days(_daily(c, code))
+    src = SOURCE.format(name=name) + " · 하루 최고 수온"
+    with c.cursor() as cur:
+        cur.executemany(
+            "insert into water_status (region, measured_date, water_temp, alert_level, source) values (%s, %s, %s, %s, %s) "
+            "on conflict (region, measured_date) do update set water_temp = excluded.water_temp, "
+            "alert_level = excluded.alert_level, source = excluded.source",
+            [(name, d, t, lv, src) for d, t, lv in judged])
+
+
+# ---------- 읽기 ----------
+
+def current(farm_id: str | int | None) -> dict | None:
+    """/api/status 응답에 넣을 값. 쌓인 값이 하나도 없으면 None."""
+    with connect() as c:
+        farm = None
+        if farm_id not in (None, ""):
+            try:
+                farm = c.execute("select region from farms where farm_id = %s", (int(farm_id),)).fetchone()
+            except ValueError:
+                farm = None
+        code = station_for(farm and farm["region"])
+        last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and water_temp is not null "
+                         "order by observed_at desc limit 1", (code,)).fetchone()
+        if not last:
+            return None
+        judged = judge_days(_daily(c, code))
+    name = STATIONS[code]
+    since = level_since(judged)
+    return {
+        "region": f"{name} 연안",
+        "water_temp": float(last["water_temp"]),
+        "alert_level": judged[-1][2] if judged else LEVEL_NONE,
+        "alert_since": since.isoformat() if since else None,
+        "source": SOURCE.format(name=name) + " (바다 수온, 특보 단계는 하루 최고 수온으로 앱이 계산)",
+        "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
+    }
+
+
+def temp_for(farm_id: int, day: dt.date) -> dict | None:
+    """기록 자동 채움용: 그날 어가 근처 관측소의 하루 최고 수온 (수조 수온 아님, 사용자가 고칠 수 있게)."""
+    with connect() as c:
+        farm = c.execute("select region from farms where farm_id = %s", (farm_id,)).fetchone()
+        code = station_for(farm and farm["region"])
+        r = c.execute("select max(water_temp) t from water_obs where station_code = %s "
+                      "and (observed_at at time zone 'Asia/Seoul')::date = %s", (code, day)).fetchone()
+    if not r or r["t"] is None:
+        return None
+    return {"water_temp": float(r["t"]), "source": SOURCE.format(name=STATIONS[code]) + " · 하루 최고 (바다)"}
+
+
+def now_iso() -> str:
+    return dt.datetime.now(KST).isoformat(timespec="minutes")
+
+
+def status() -> dict:
+    return {"last_collect": _last_collect, "last_error": _last_error}
+
+
+# ---------- 1시간마다 ----------
+
+_started = False
+
+
+def start_background():
+    """서비스가 켜질 때 한 번 받고, 그다음 1시간마다 받는다. 키가 없으면 아무것도 안 한다."""
+    global _started
+    if _started or not os.environ.get("OBSERVATION_API_KEY") or not os.environ.get("DATABASE_URL"):
+        return
+    _started = True
+
+    def loop():
+        while True:
+            try:
+                collect()
+            except Exception as e:  # noqa: BLE001 — 수집 실패해도 서비스는 계속 (N-02)
+                global _last_error
+                _last_error = type(e).__name__
+            time.sleep(COLLECT_EVERY_SEC)
+
+    threading.Thread(target=loop, name="water-collect", daemon=True).start()
+
+
+def collect_if_stale():
+    """서버가 잠들어 있다 깨어난 경우(무료 배포) 화면 요청 때 뒤에서 다시 받기. 기다리지 않는다."""
+    if _last_collect and time.time() - _last_collect < COLLECT_EVERY_SEC:
+        return
+    if _lock.locked() or not os.environ.get("OBSERVATION_API_KEY"):
+        return
+    threading.Thread(target=lambda: _safe(collect), daemon=True).start()
+
+
+def _safe(fn):
+    try:
+        fn()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+if __name__ == "__main__":
+    import argparse
+
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=BACKFILL_DAYS)
+    a = ap.parse_args()
+    res = collect(days=a.days)
+    print(f"받은 줄: {res['rows']}, 오류 {len(res['errors'])}건")
+    for e in res["errors"][:5]:
+        print(" -", e)

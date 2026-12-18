@@ -37,6 +37,32 @@ async function loadLive() {
   const box = $(".adm-pin"); if (box) box.hidden = !/PIN/.test(liveErr);
 }
 
+// ---------- 내보내기 (기관이 따로 쓰도록 CSV·JSON 내려받기) ----------
+const EX = IA.export;
+// 버튼: data-exp에 API 조건을 넣어 두고, 누르면 PIN 머리글을 붙여 받아서 파일로 저장
+const expBtn = (q, label = EX.button) => (live
+  ? `<button type="button" class="exp" data-exp="${esc(new URLSearchParams(q))}">⤓ ${esc(label)}</button>`
+  : `<button type="button" class="exp" disabled title="${esc(dataLabel())}">⤓ ${esc(label)}</button>`);
+const expOff = () => `<button type="button" class="exp" disabled title="${esc(EX.off_tip)}">⤓ ${esc(EX.off)}</button>`;
+
+async function download(btn) {
+  const q = new URLSearchParams(btn.dataset.exp);
+  const pin = sessionStorage.getItem(PIN_KEY) || "";
+  const old = btn.textContent; btn.disabled = true;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/water/export?${q}`, { headers: { "X-Admin-Pin": pin } });
+    if (!res.ok) { let m = `오류 ${res.status}`; try { m = (await res.json()).detail || m; } catch { /* 글 아님 */ } throw new Error(m); }
+    const blob = await res.blob();
+    const day = new Date().toLocaleDateString("sv").replaceAll("-", "");
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob),
+      download: `gwangeohae_water_${q.get("kind")}_${q.get("station_code") || "all"}_${day}.${q.get("format") || "csv"}` });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    btn.textContent = `✓ ${EX.done}`;
+  } catch (e) { btn.textContent = `✕ ${EX.fail} (${e.message})`; }
+  setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("button.exp[data-exp]"); if (b) download(b); });
+
 function pinBar() {
   const box = document.createElement("form");
   box.className = "adm-pin";
@@ -159,7 +185,8 @@ function stationTable() {
     <td class="num">${st.temp == null ? "—" : st.temp.toFixed(1) + "℃"}</td>
     <td><span class="lv lv-${esc(st.level)}">${esc(st.level)}</span>${st.since ? ` <span class="muted">${esc(st.since)}부터</span>` : ""}</td>
     <td class="num">${st.farms == null ? "—" : st.farms}</td></tr>`).join("");
-  return `<h2 class="sec">관측소 수온</h2>
+  return `<div class="sec-row"><h2 class="sec">관측소 수온</h2>
+    <span class="exps">${expBtn({ kind: "stations" }, "CSV")}${expBtn({ kind: "stations", format: "json" }, "JSON")}</span></div>
     <p class="src ${live ? "" : "warn"}">${esc(dataLabel())}</p>
     <table class="t"><thead><tr><th>관측소</th><th>코드</th><th style="text-align:right">수온</th><th>특보 단계</th><th style="text-align:right">관할 어가</th></tr></thead>
     <tbody>${rows}</tbody></table>
@@ -169,16 +196,17 @@ function stationTable() {
 function water(s) {
   const opts = (live ? live.stations.map((x) => `<option value="${esc(x.station_code)}">${esc(x.station_name)} — ${esc(IA.trend_live_label)}</option>`).join("") : "")
     + `<option value="example">${esc(IA.trend_example_label)}</option>`;
-  return head(s) + `<h2 class="sec">관측소별 특보 단계 달력 (실데이터)</h2><div class="card" id="cal"><p class="src">불러오는 중…</p></div>
+  return head(s) + `<div class="sec-row"><h2 class="sec">관측소별 특보 단계 달력 (실데이터)</h2>
+    <span class="exps">${expBtn({ kind: "daily", days: 30 }, "30일 CSV")}</span></div><div class="card" id="cal"><p class="src">불러오는 중…</p></div>
     <div class="src">칸 하나 = 하루. 칸에 마우스를 올리면 그날 하루 최고 수온 · 단계 · 표로는 아래 '관측소 수온'과 추이 그래프</div>` + stationTable() + `<h2 class="sec">${esc(s.trend.title)}</h2>
-    <div class="filters"><select id="trendSel" aria-label="관측소">${opts}</select></div>
+    <div class="filters"><select id="trendSel" aria-label="관측소">${opts}</select><span id="trendExp"></span></div>
     <div class="card chart" id="chart"></div>`;
 }
 
 function metrics(s) {
   const cards = s.metrics.map((m) => `<div class="card metric${["multiples", "heat"].includes(m.viz?.type) ? " wide" : ""}"><h3>${esc(m.label)}</h3>${badge(m.status)}
     <div class="form">${esc(m.form)}</div>${m.viz ? renderViz(m.viz) : `<div class="wire">${esc(m.form)}</div>`}
-    <div class="tb">쓰는 표: ${esc(m.tables)}</div>${need(m.need)}</div>`).join("");
+    <div class="tb">쓰는 표: ${esc(m.tables)}</div>${need(m.need)}<div class="exps">${expOff()}</div></div>`).join("");
   return head(s) + legend() + `<div class="grid2">${cards}</div>`;
 }
 
@@ -205,6 +233,36 @@ function opsLive() { // 운영: 관측소별 마지막 관측과 늦음 (실데�
     <h2 class="sec">어가 → 관할 관측소 (임시 기준, backend/water.py)</h2>
     <table class="t"><thead><tr><th>어가 주소에 이 말이 있으면</th><th>관할 관측소</th></tr></thead><tbody>${map}</tbody></table>
     <h2 class="sec">정할 것</h2>`;
+}
+
+function exportScreen(s) { // A-10 데이터 내보내기
+  const ds = s.datasets.map((d) => {
+    const days = d.days ? `<select class="exp-days" aria-label="기간">${d.days.map((n) => `<option value="${n}"${n === 30 || n === 7 && !d.days.includes(30) ? " selected" : ""}>최근 ${n}일</option>`).join("")}</select>` : "";
+    const st = d.kind === "stations" ? "" : `<select class="exp-st" aria-label="관측소"><option value="all">관측소 전체</option>${stationRows().map((r) => `<option value="${esc(r.code)}">${esc(r.name)}</option>`).join("")}</select>`;
+    return `<div class="card metric" data-kind="${esc(d.kind)}"><h3>${esc(d.label)}</h3>${badge(d.status)}<p class="tb" style="font-size:14px">${esc(d.desc)}</p>
+      <div class="filters">${st}${days}</div><div class="exps">${expBtn({ kind: d.kind }, "CSV")}${expBtn({ kind: d.kind, format: "json" }, "JSON")}</div></div>`;
+  }).join("");
+  const planned = s.planned.map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(p.from)}</td><td>${esc(p.unit)}</td><td>${expOff()}</td></tr>`).join("");
+  const rulesHtml = s.rules.map((r) => `<div class="card metric rule"><h3>${esc(r.label)}</h3>${badge(r.status)}
+    <p class="tb" style="font-size:14px">${esc(r.text)}</p>${need(r.need)}</div>`).join("");
+  return head(s) + legend() + `<h2 class="sec">지금 내려받을 수 있는 것 (실데이터)</h2><div class="grid2">${ds}</div>
+    <p class="src ${live ? "" : "warn"}">${esc(dataLabel())} · 출처: ${esc(live ? live.source : WATER.source)}</p>
+    <h2 class="sec">${esc(s.planned_title)}</h2>
+    <table class="t"><thead><tr><th>데이터</th><th>화면</th><th>묶는 단위</th><th></th></tr></thead><tbody>${planned}</tbody></table>
+    <h2 class="sec">내보내기 규칙</h2><div class="grid2">${rulesHtml}</div>`;
+}
+
+function bindExport() { // 기간·관측소 고르면 버튼 조건을 바꿈
+  document.querySelectorAll(".card[data-kind]").forEach((c) => {
+    const sync = () => c.querySelectorAll("button.exp[data-exp]").forEach((b) => {
+      const q = new URLSearchParams(b.dataset.exp);
+      const st = c.querySelector(".exp-st"), d = c.querySelector(".exp-days");
+      if (st) q.set("station_code", st.value);
+      if (d) q.set("days", d.value);
+      b.dataset.exp = q.toString();
+    });
+    c.querySelectorAll("select").forEach((x) => x.addEventListener("change", sync)); sync();
+  });
 }
 
 // ---------- 수온 추이 (한 줄, 특보 기간은 바탕 띠, 25·28℃ 기준선) ----------
@@ -278,6 +336,7 @@ function drawTrend(t) {
 
 async function showTrend() {
   const sel = $("#trendSel");
+  $("#trendExp").innerHTML = sel.value === "example" ? "" : expBtn({ kind: "daily", station_code: sel.value, days: 30 }, "이 관측소 30일 CSV");
   try { drawTrend(await loadTrend(sel.value)); }
   catch (e) { $("#chart").innerHTML = `<p class="src warn">수온 추이를 불러오지 못했어요 (${esc(e.message)})</p>`; }
 }
@@ -306,7 +365,8 @@ function render() {
     $("#trendSel").addEventListener("change", showTrend);
     showTrend();
     showCalendar();
-  } else if (s.metrics) v.innerHTML = metrics(s);
+  } else if (s.id === "export") { v.innerHTML = exportScreen(s); bindExport(); }
+  else if (s.metrics) v.innerHTML = metrics(s);
   else v.innerHTML = rules(s);
   document.title = `${s.label} · ${IA.title}`;
 }

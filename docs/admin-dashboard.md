@@ -15,15 +15,22 @@
 ## 지금 된 것
 
 - 화면: `frontend/admin/` (어민 앱과 따로, 링크 없음) → 개발 중 http://localhost:5500/admin/
-  - A-01 전체 현황 · A-02 수온·특보 · A-03~A-07 기관별 통계(①~⑤) · A-08 데이터 동의·품질 · A-09 운영 설정 (ID는 임시, 기획 확정 필요)
+  - A-01 전체 현황 · A-02 수온·특보 · A-03~A-07 기관별 통계(①~⑤) · A-08 데이터 동의·품질 · A-09 운영 설정 · A-10 데이터 내보내기 (ID는 임시, 기획 확정 필요)
   - 문구·구조는 `frontend/admin/ia.json` (초안이라 여기, 확정되면 `frontend/copy/`로 옮기기 — 디자인과)
   - 지표마다 데이터 상태(✓ 바로 / △ 계산 / ✕ 칸 없음)와 쓰는 표, 부족한 정보 번호
 - API: `backend/routes/admin_water.py`
   - `GET /api/admin/water` → `{stations: [{station_code, station_name, water_temp, alert_level, alert_since, checked_at, lat, lon, farm_count}], source, checked_at}`
   - `GET /api/admin/water/history?station_code=DT_0010&days=30` → `{station_code, station_name, days: [{date, water_temp, alert_level}], source}`
   - 시안 단계: `ADMIN_PIN`이 비어 있으면 **PIN 없이 열림** (지금은 공개 관측값만). 넣으면 머리글 `X-Admin-Pin`이 같아야 함(틀리면 401), 화면에 PIN 칸이 나타남 (sessionStorage에만 둠)
+  - `GET /api/admin/water/export?kind=stations|daily|hourly&station_code=all|DT_xxxx&days=30&format=csv|json` → 내려받기 파일
+    - CSV는 UTF-8 BOM(엑셀에서 한글 그대로), 열 이름 한글 · JSON은 `{kind, station_code, days, exported_at, columns{키: 한글 이름}, rows}`
+    - daily 최대 365일, hourly(받은 그대로 수온·염분) 최대 31일 · 모든 줄에 출처 칸 · 특보 단계 열 이름에 '앱 계산'
+    - 관할 어가 수가 3곳 미만이면 '3 미만'으로 숨김 (화면보다 엄격하게)
   - ⚠ 어가 기록 통계(폐사·신고 등)를 붙이기 전에 반드시 `ADMIN_PIN` 켜기
   - PIN이 없거나 연결이 안 되면 화면은 2026-12-18 스냅샷을 '연결 안 됨' 표시와 함께 보여 줌
+
+- 내보내기 버튼: A-02 달력·관측소 표·추이, A-10 모아 보기. 연결 전 지표(A-03~A-07)는 '연결 후 내보내기'로 꺼 둠
+  - 어가 기록 통계 내보내기를 열 때 지킬 것: 동의 어가만 · 권역·주 단위로 묶은 뒤 · 개인정보 열 없음 · PIN 켜기 · 누가 언제 받았는지 기록
 
 ## 만들 때 할 일 (남은 것)
 

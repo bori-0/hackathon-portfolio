@@ -60,6 +60,17 @@ python scripts/load_jeju_words.py                            # 표를 비우고 
 - `load_jeju_words.py`는 **표를 비우고 다시 넣어요** → 공유 DB에 돌리기 전에 팀에 먼저 알리기. 넣는 동안·서비스 재시작 전에는 제주어 풀이 없이 동작해요 (초안은 그대로 만들어짐).
 - 서비스는 켜질 때 사전을 한 번 메모리에 읽어요 → 다시 넣은 뒤에는 서비스 백엔드를 재시작해야 새 사전이 반영돼요.
 
+### 바다 수온 받기 (특보 알림 F-01)
+
+`/api/status`는 국립해양조사원 조위관측소(제주·서귀포·성산포·모슬포·추자도) 수온을 1시간마다 받아 `water_obs`에 쌓고, 하루 최고 수온으로 특보 단계를 코드가 판정해 `water_status`에 남겨요 (`backend/water.py`).
+
+1. 공공데이터포털에서 **'국립해양조사원_조위관측소 최신 관측데이터'** 활용신청 → 인증키를 `.env`의 `OBSERVATION_API_KEY=`에 넣기 (팀 공유 키는 개인 메시지로)
+2. `python -m backend.db_init` (`water_obs` 표 만들기, 공유 DB에는 이미 있음)
+3. 서비스 백엔드를 켜면 바로 한 번 받고, 그다음 1시간마다 받아요. 손으로 받기: `python -m backend.water --days 7`
+
+- 키가 없거나 쌓인 값이 없으면 `/api/status`가 `alert_level: "확인 필요"`(X-Mock 붙음)를 돌려줘요 → 화면은 수온 대신 '확인 필요'를 보여 주기.
+- 화면 출처는 "국립해양조사원 ○○ 조위관측소"로 나가요 (공공저작물 출처표시).
+
 ## 실행
 
 터미널 3개 (팀 서버 컴퓨터):
@@ -116,7 +127,7 @@ cloudflared tunnel --url http://localhost:8010
 
 1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init` + 위 '제주어사전 넣기'
 2. 깃허브 탭 **'공유본 스냅샷 기록'** → 업로드 → PR → main 병합 (최신 문구·이미지가 main에 들어감)
-3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키 입력
+3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키, `OBSERVATION_API_KEY` 입력
 4. 주소를 project.json `urls.deploy`에 적으면 체크리스트가 확인해요
 
 - 무료 서버는 15분 동안 요청이 없으면 잠들고 깨는 데 1분쯤 걸려요 → 심사 직전에 한 번 열어 두기

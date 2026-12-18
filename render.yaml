@@ -23,3 +23,5 @@ services:
         value: "10"
       - key: AI_DAILY_LIMIT
         value: "300"
+      - key: OBSERVATION_API_KEY
+        sync: false

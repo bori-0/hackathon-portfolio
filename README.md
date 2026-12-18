@@ -44,6 +44,22 @@ GitHub = 코드 + 최종 저장소 · 심사용 주소 = GitHub main을 배포 (
 python -m backend.db_init           # db/schema/*.sql로 표 만들기
 ```
 
+### 제주어사전 넣기 (말로 기록 제주어 풀이)
+
+말로 기록(F-04) 초안 AI는 `jeju_words` 표(개정증보 제주어사전, 2009)에서 제주어 낱말 풀이를 찾아요 (`backend/jeju_glossary.py`).
+**공유 DB에는 이미 들어 있어요** → 팀원은 할 일 없음. 새 DB(시연용 등)를 만들었을 때만 한 명이 돌려요.
+
+```powershell
+pip install -r requirements.txt                              # pypdf · hypua2jamo (PDF 옛한글 읽기)
+python scripts/parse_jeju_dict.py "<제주어사전 PDF 경로>"    # → data/raw/jeju_words.jsonl (Git에 올리지 않음)
+python -m backend.db_init                                    # jeju_words 표 만들기
+python scripts/load_jeju_words.py --dry-run                  # 정제만 해 보고 통계 보기 (DB 안 건드림)
+python scripts/load_jeju_words.py                            # 표를 비우고 통째로 다시 넣기
+```
+
+- `load_jeju_words.py`는 **표를 비우고 다시 넣어요** → 공유 DB에 돌리기 전에 팀에 먼저 알리기. 넣는 동안·서비스 재시작 전에는 제주어 풀이 없이 동작해요 (초안은 그대로 만들어짐).
+- 서비스는 켜질 때 사전을 한 번 메모리에 읽어요 → 다시 넣은 뒤에는 서비스 백엔드를 재시작해야 새 사전이 반영돼요.
+
 ## 실행
 
 터미널 3개 (팀 서버 컴퓨터):
@@ -98,7 +114,7 @@ cloudflared tunnel --url http://localhost:8010
 
 배포되는 것은 **GitHub main의 코드**, 데이터는 **클라우드 DB**예요.
 
-1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init`
+1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init` + 위 '제주어사전 넣기'
 2. 깃허브 탭 **'공유본 스냅샷 기록'** → 업로드 → PR → main 병합 (최신 문구·이미지가 main에 들어감)
 3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키 입력
 4. 주소를 project.json `urls.deploy`에 적으면 체크리스트가 확인해요

@@ -1,0 +1,134 @@
+{
+  "title": "광어해 관리자",
+  "audience": "기관·운영진 전용 · 어민 앱에서 링크하지 않음",
+  "draft": "IA 초안 — 수온은 2026-12-18 실측 스냅샷, 나머지 숫자는 연결 전이라 비워 둠",
+  "status_labels": {
+    "ok": "바로 셀 수 있음",
+    "calc": "계산·다른 표와 이어야 함",
+    "missing": "칸 없음"
+  },
+  "groups": [
+    { "id": "home", "label": "한눈에" },
+    { "id": "panels", "label": "기관별 통계" },
+    { "id": "ops", "label": "운영" }
+  ],
+  "screens": [
+    {
+      "id": "overview", "group": "home", "code": "A-01", "label": "전체 현황",
+      "question": "지금 제주 바다는 어떤 상태이고, 어디를 먼저 봐야 하나?",
+      "kpis": [
+        { "label": "특보 중인 관측소", "value": "0 / 5", "status": "ok", "note": "water_status · 12/18 기준" },
+        { "label": "오늘 가장 높은 수온", "value": "19.2℃", "status": "ok", "note": "서귀포 · water_obs" },
+        { "label": "신고 전 폐사 (최근 7일)", "value": null, "status": "calc", "note": "rec_mortality ↔ rec_damage_report" },
+        { "label": "기한 임박 미신고 어가", "value": null, "status": "missing", "note": "재난 종료일 칸 없음" },
+        { "label": "통계 동의 어가", "value": null, "status": "missing", "note": "farms 동의 칸 없음" }
+      ],
+      "blocks": [
+        { "title": "관측소 수온·특보", "form": "표 (관측소 5곳)", "link": "water" },
+        { "title": "주의가 필요한 지역", "form": "목록 — 특보 단계 높은 순", "status": "calc" }
+      ]
+    },
+    {
+      "id": "water", "group": "home", "code": "A-02", "label": "수온·특보",
+      "question": "관측소별 수온과 특보 단계는? 언제부터였나?",
+      "org": "전 기관 공통",
+      "source": "국립해양조사원 조위관측소 (1시간마다 수집) · 특보 단계는 하루 최고 수온으로 앱이 계산",
+      "stations": [
+        { "code": "DT_0004", "name": "제주", "where": "북쪽", "temp": 17.7, "level": "없음" },
+        { "code": "DT_0010", "name": "서귀포", "where": "남쪽", "temp": 19.2, "level": "없음" },
+        { "code": "DT_0022", "name": "성산포", "where": "동쪽", "temp": 14.8, "level": "없음" },
+        { "code": "DT_0023", "name": "모슬포", "where": "서남쪽", "temp": 18.0, "level": "없음" },
+        { "code": "DT_0021", "name": "추자도", "where": "북쪽 섬", "temp": 15.0, "level": "없음" }
+      ],
+      "checked_at": "2026-12-18 23:27",
+      "trend": {
+        "title": "날짜별 하루 최고 수온 — 예: 서귀포 2026년 8월 (실측)",
+        "station": "서귀포",
+        "points": [
+          ["08-01", 26.2], ["08-02", 26.4], ["08-03", 26.8], ["08-04", 27.0], ["08-05", 27.7], ["08-06", 28.2], ["08-07", 28.1],
+          ["08-08", 28.3], ["08-09", 28.4], ["08-10", 28.5], ["08-11", 28.6], ["08-12", 28.5], ["08-13", 28.1], ["08-14", 28.0],
+          ["08-15", 27.9], ["08-16", 27.6], ["08-17", 27.3], ["08-18", 26.9], ["08-19", 26.3], ["08-20", 26.4], ["08-21", 27.3],
+          ["08-22", 27.7], ["08-23", 28.2], ["08-24", 28.6], ["08-25", 27.8], ["08-26", 27.8], ["08-27", 28.1], ["08-28", 28.3],
+          ["08-29", 28.9], ["08-30", 28.7], ["08-31", 28.8]
+        ],
+        "levels": [
+          ["08-01", "예비특보"], ["08-06", "주의보"], ["08-08", "경보"], ["08-15", "예비특보"], ["08-23", "주의보"],
+          ["08-25", "예비특보"], ["08-27", "주의보"], ["08-29", "경보"]
+        ],
+        "lines": [ { "at": 25, "label": "예비특보 25℃" }, { "at": 28, "label": "주의보 28℃" } ]
+      }
+    },
+    {
+      "id": "p1", "group": "panels", "code": "A-03", "label": "① 피해 조기 파악",
+      "org": "해양수산부",
+      "question": "신고 전에 폐사가 얼마나 늘고 있나? 미리 출하한 곳은?",
+      "metrics": [
+        { "label": "신고 전 잠정 폐사 추이", "form": "주별 선 그래프 (지역별)", "tables": "rec_mortality(record_date, dead_count) + farms.region, 신고 여부는 rec_damage_report.reported_date와 비교", "status": "calc" },
+        { "label": "조기 출하 현황", "form": "특보 기간 출하 마릿수 막대", "tables": "rec_shipment + 특보 기간 water_status", "status": "calc", "need": "⑥ 출하 사유 (고수온 조기 출하인지)" }
+      ]
+    },
+    {
+      "id": "p2", "group": "panels", "code": "A-04", "label": "② 신고 이행",
+      "org": "제주도·행정시",
+      "question": "기한이 다가오는데 신고 안 한 어가는? 피해율 분포는?",
+      "metrics": [
+        { "label": "기한 임박 미신고 어가 수", "form": "남은 기한순 목록 (어가 이름 없이 지역만)", "tables": "rec_damage_report(damage_date, reported_date) + report_rules", "status": "missing", "need": "① 재난 종료일" },
+        { "label": "피해율 분포", "form": "구간별 막대 (0~10%, 10~30% …)", "tables": "rec_damage_report.damage_count ÷ 피해 당시 사육 마릿수", "status": "missing", "need": "⑤ 피해 당시 사육 마릿수" }
+      ]
+    },
+    {
+      "id": "p3", "group": "panels", "code": "A-05", "label": "③ 수온·환경과 폐사",
+      "org": "국립수산과학원·제주 해양수산연구원",
+      "question": "폐사 때 수온·용존산소는? 조치를 했는데도 폐사했나?",
+      "metrics": [
+        { "label": "바다 수온과 수조 수온 차이", "form": "날짜별 두 선 (같은 축 ℃)", "tables": "water_status.water_temp ↔ rec_daily_care.water_temp (날짜·관할 관측소로 이음)", "status": "calc", "need": "⑧ 양식장 ↔ 관측소 연결" },
+        { "label": "폐사 시점 수온·용존산소", "form": "점 그래프 (수온 × 폐사 마릿수)", "tables": "rec_mortality.water_temp, 용존산소는 같은 날 rec_daily_care.dissolved_oxygen", "status": "calc", "need": "④ 폐사 때 용존산소" },
+        { "label": "조치 이행과 폐사", "form": "이행률 구간별 평균 폐사 막대", "tables": "task_checks(check_date, done) + rec_mortality", "status": "ok" }
+      ]
+    },
+    {
+      "id": "p4", "group": "panels", "code": "A-06", "label": "④ 질병 신호",
+      "org": "국립수산물품질관리원 (수산생물 방역)",
+      "question": "의심 증상이 어느 지역, 어느 주에 많나?",
+      "metrics": [
+        { "label": "의심 증상 지역별·주별 분포", "form": "지역 × 주 칸 (작은 집단 숨김)", "tables": "rec_disease.symptom, rec_mortality.symptom_note + farms.region", "status": "calc", "need": "⑦ 증상 분류 목록 (병명 아닌 보이는 모습)" },
+        { "label": "진단 권유 건수", "form": "주별 숫자", "tables": "rec_disease_test_request 건수로 대신 가능", "status": "missing", "need": "⑨ 진단 권유를 보여 준 기록" }
+      ]
+    },
+    {
+      "id": "p5", "group": "panels", "code": "A-07", "label": "⑤ 양식·보험 현황",
+      "org": "국가데이터처 · 수협(기관 아님)",
+      "question": "입식·출하·보유 마릿수는? 특약 유무별 피해는? 기록은 다 채워졌나?",
+      "metrics": [
+        { "label": "입식 마릿수", "form": "월별 막대", "tables": "rec_stocking(stocked_date, fish_count)", "status": "ok" },
+        { "label": "출하 마릿수", "form": "월별 막대", "tables": "rec_shipment(shipped_date, fish_count)", "status": "ok" },
+        { "label": "보유 마릿수 (월말)", "form": "월별 선", "tables": "처음 마릿수 + 입식 − 출하 − 폐사로 계산 (tanks.current_count는 지금 값만)", "status": "calc" },
+        { "label": "특약 유무별 피해", "form": "두 묶음 비교 막대", "tables": "rec_damage_report + 특약 여부", "status": "missing", "need": "② 특약 가입 여부" },
+        { "label": "사고 접수 시점", "form": "피해일→접수일 걸린 날 분포", "tables": "rec_damage_report (reported_date는 읍·면·동 신고일)", "status": "missing", "need": "③ 수협 사고 접수일" },
+        { "label": "기록이 다 채워진 비율", "form": "양식별 % 막대", "tables": "각 rec_* 표의 필수 칸 비었는지", "status": "calc", "need": "⑩ 양식별 필수 칸 목록" }
+      ]
+    },
+    {
+      "id": "quality", "group": "ops", "code": "A-08", "label": "데이터 동의·품질",
+      "question": "통계에 넣어도 되는 데이터인가?",
+      "rules": [
+        { "label": "데이터 제공 동의", "text": "동의가 켜진 어가만 통계에 넣음 (기본 꺼짐, S-07에서 언제든 끔)", "status": "missing", "need": "⑪ farms 동의 칸" },
+        { "label": "작은 집단 숨기기", "text": "어가가 적은 지역·주는 숫자를 숨김 (제안: 3곳 미만)", "status": "missing", "need": "⑫ 기준 확정" },
+        { "label": "개인정보", "text": "사업자번호·주소·이름은 화면에 보이지 않게, 지역 단위로만 묶어 보여 줌", "status": "ok" },
+        { "label": "시연 데이터", "text": "시연용 DB에만, '시연용' 표시. water_status의 시연용 예시 줄(제주 연안)은 통계에서 뺌", "status": "calc", "need": "⑬ 여러 어가 시연 데이터" }
+      ]
+    },
+    {
+      "id": "ops", "group": "ops", "code": "A-09", "label": "운영 설정",
+      "question": "수집이 잘 되고 있나? 어가는 어느 관측소에 묶였나?",
+      "rules": [
+        { "label": "수온 수집 상태", "text": "마지막 수집 시각, 오류 (backend/water.py status())", "status": "calc" },
+        { "label": "어가 ↔ 관할 관측소", "text": "읍·면 이름으로 임시 매핑 — 한림·한경·대정·안덕 → 모슬포, 성산·구좌·표선 → 성산포, 서귀포·남원·중문 → 서귀포, 추자 → 추자도, 그 밖 → 제주", "status": "calc", "need": "⑧ 양식장 주소 칸·기준 확정" },
+        { "label": "접근 제한", "text": "운영진 PIN(.env의 ADMIN_PIN)으로만 열림 — 어민 앱 코드에 관리자 주소·키 넣지 않기", "status": "missing", "need": "관리자 API 만들 때" }
+      ]
+    }
+  ],
+  "needs_title": "부족한 정보 (번호는 '기관 통계 매핑' 문서 기준)",
+  "doc_link": "https://claude.ai/artifact/6N84oquZkzaMmDtBb358GS",
+  "doc_label": "기관 통계 대시보드 데이터 매핑 문서"
+}

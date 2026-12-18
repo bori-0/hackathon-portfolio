@@ -123,9 +123,27 @@ def _context() -> dict:
     return ctx
 
 
+API_TTL = 45          # 보통 API는 45초마다 다시 불러 확인
+AI_API_TTL = 30 * 60  # AI를 부르는 API는 진짜 답을 받았으면 30분 동안 다시 부르지 않는다 (무료 한도 아끼기)
+
+
+def _ai_api_ids() -> set:
+    """AI를 부르는 API: project.json ai.endpoint + 역할이 ai인 계약."""
+    spec = config.load_spec()
+    ids = {a.get("id") for a in spec.get("api", []) if a.get("role") == "ai"}
+    ids.add((spec.get("ai") or {}).get("endpoint"))
+    return {i for i in ids if i}
+
+
+def _ttl(api_id: str, r: dict | None) -> int:
+    # mock·오류 답은 AI 비용이 들지 않으니 짧게 → 키를 넣으면 바로 '진짜'로 바뀐다
+    real = bool(r) and r.get("ok") and not r.get("mock")
+    return AI_API_TTL if real and api_id in _ai_api_ids() else API_TTL
+
+
 def _api_result(api_id: str) -> dict | None:
     hit = _API_CACHE.get(api_id)
-    if hit and time.time() - hit[0] < 45:
+    if hit and time.time() - hit[0] < _ttl(api_id, hit[1]):
         return hit[1]
     try:
         r = apitest.run(api_id, None, None)
@@ -378,7 +396,11 @@ def summarize(items_: list[dict], roles: list[dict]) -> dict:
             "skipped": skipped, "by_role": by_role, "by_stage": by_stage}
 
 
-def invalidate() -> None:
+def invalidate(all_apis: bool = False) -> None:
+    """체크리스트를 다시 모으게 한다. AI API 결과는 all_apis=True('새로 확인' 버튼)일 때만 지운다
+    (깃·선택·파일 저장 등 편집툴 곳곳에서 불려서, 매번 지우면 AI를 계속 다시 부르게 됨)."""
     with _lock:
         _CTX["data"] = None
-    _API_CACHE.clear()
+    keep = set() if all_apis else _ai_api_ids()
+    for k in [k for k in _API_CACHE if k not in keep]:
+        _API_CACHE.pop(k, None)

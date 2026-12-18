@@ -328,7 +328,7 @@ def del_item(request: Request, p: dict = Body(...)):
 
 @app.post("/api/checklist/refresh")
 def refresh():
-    checks.invalidate()
+    checks.invalidate(all_apis=True)  # '새로 확인' 버튼: AI API까지 다시 확인
     return ok()
 
 

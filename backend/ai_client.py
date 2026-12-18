@@ -61,7 +61,8 @@ def load_prompt(name: str = "system.md", **values) -> str:
 
 def _post(url: str, headers: dict, body: dict, timeout: int = 60) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json", **headers})
+                                 # User-Agent: 파이썬 기본값(Python-urllib)은 Groq 등 일부 AI 서버가 막는다 (403 error code 1010)
+                                 headers={"Content-Type": "application/json", "User-Agent": "gwangeohae-backend", **headers})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())

@@ -7,3 +7,6 @@ python-dotenv>=1.0
 httpx>=0.27
 # 편집툴 엑셀(팀 작업 시트) 가져오기
 openpyxl>=3.1
+# 제주어사전 PDF 파싱(scripts/parse_jeju_dict.py) — 한컴 옛한글(한양 PUA) → 유니코드
+pypdf>=4.0
+hypua2jamo>=0.7

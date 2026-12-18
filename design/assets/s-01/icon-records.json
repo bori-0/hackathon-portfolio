@@ -1,0 +1,13 @@
+{
+  "name": "icon-records",
+  "file": "frontend/assets/ui/s-01/icon-records.svg",
+  "screen": "s-01",
+  "label": "바로가기 아이콘 — 기록 보기",
+  "state": "default",
+  "type": "icon",
+  "source": "fishcare-figma 1.svg",
+  "status": "ready",
+  "alt": "",
+  "note": "기록 노트 / 샌드 베이지 원형 배경 포함 32×32. 옆에 '기록 보기' 글자가 있으므로 alt는 비운다.",
+  "at": "2026-12-18T00:40:18+09:00"
+}

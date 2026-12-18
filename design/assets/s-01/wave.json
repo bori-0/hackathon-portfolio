@@ -1,0 +1,13 @@
+{
+  "name": "wave",
+  "type": "illustration",
+  "screen": "s-01",
+  "source": "fishcare-figma 1.svg",
+  "status": "ready",
+  "alt": "",
+  "note": "장식용이라 alt는 비운다. 1440×202, 맨 아래는 '오늘의 양식장' 배경색으로 이어진다. 가로 100%로 늘려 쓴다.",
+  "file": "frontend/assets/ui/s-01/wave.svg",
+  "label": "히어로 하단 파도",
+  "state": "default",
+  "at": "2026-12-18T00:40:18+09:00"
+}

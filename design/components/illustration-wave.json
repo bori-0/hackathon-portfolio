@@ -1,0 +1,21 @@
+{
+  "name": "Illustration/Wave",
+  "file_name": "IllustrationWave",
+  "variants": "Hero · SectionDivider",
+  "screens": "S-01",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x0 y508 폭1440 높이203 영역. Hero는 wave.svg, SectionDivider는 wave-divider.svg(y1323 높이48). 장식이므로 aria-hidden.",
+  "assets": [
+    "frontend/assets/ui/s-01/wave.svg",
+    "frontend/assets/ui/s-01/wave-divider.svg"
+  ],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "colors": [
+    "#A9DCE7",
+    "#72B7CB",
+    "#36859E",
+    "#16475E"
+  ],
+  "usage": "히어로 하단과 업무 영역 구분"
+}

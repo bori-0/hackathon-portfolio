@@ -162,6 +162,143 @@ export function renderViz(v) {
   }
 }
 
+// ================= 값이 있는 도식 (관리자 통계 API) =================
+// 시연용 가상 데이터는 늘 '시연용 가상 데이터' 표시를 붙인다 (실제 통계와 헷갈리지 않게)
+const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("ko-KR"));
+const short = (n) => (Math.abs(n) >= 10000 ? `${+(n / 10000).toFixed(1)}만` : fmt(n)); // 축 글자 (좁은 칸)
+const tagFor = (S) => (S.data === "demo" ? `<span class="ghost-tag demo-tag">시연용 가상 데이터</span>` : "");
+const box = (S, inner, note = "") => `<div class="vz-box">${tagFor(S)}${inner}${note ? `<div class="vz-note">${esc(note)}</div>` : ""}</div>`;
+const nice = (m) => { if (m <= 0) return 1; const p = 10 ** Math.floor(Math.log10(m)); return Math.ceil(m / p / (m / p > 5 ? 2 : 1)) * p * (m / p > 5 ? 2 : 1); };
+
+// 세로 막대 (값·n 표시, 특보 주 띠, 1칸 = 1값)
+function vbars(cats, vals, o = {}) {
+  const W = o.w || 340, H = o.h || 200, L = 40, R = 8, T = 20, B = 30, n = cats.length;
+  const top = o.max ?? nice(Math.max(1, ...vals.filter((v) => v != null)));
+  const bw = (W - L - R) / n, gap = Math.min(8, bw * 0.25), y = (v) => H - B - ((H - T - B) * v) / top;
+  let body = "";
+  (o.bandIdx || []).forEach((i) => (body += `<rect class="band" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}"/>`));
+  if (o.bandIdx?.length) body += `<text class="band-t" x="${L + o.bandIdx[0] * bw + 3}" y="${T - 6}">특보</text>`;
+  body += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="base"/>
+    <text class="yl" x="${L - 6}" y="${T + 4}" text-anchor="end">${short(top)}</text><text class="yl" x="${L - 6}" y="${H - B}" text-anchor="end">0</text>`;
+  cats.forEach((c, i) => {
+    const v = vals[i], x = L + i * bw + gap / 2;
+    if (v != null) {
+      const h = Math.max(v > 0 ? 2 : 0, H - B - y(v));
+      body += `<rect class="mk-real" x="${x}" y="${H - B - h}" width="${bw - gap}" height="${h}" rx="3"><title>${esc(c)}: ${fmt(v)}${o.unit ? " " + esc(o.unit) : ""}${o.n ? ` (n=${fmt(o.n[i])})` : ""}</title></rect>`;
+      if (o.labels) body += `<text class="nl" x="${x + (bw - gap) / 2}" y="${H - B - h - 4}" text-anchor="middle">${fmt(v)}</text>`;
+    } else body += `<text class="nl" x="${x + (bw - gap) / 2}" y="${H - B - 4}" text-anchor="middle">—</text>`;
+    if (o.n) body += `<text class="nn" x="${x + (bw - gap) / 2}" y="${H - 1}" text-anchor="middle">${o.nPrefix ?? "n="}${short(o.n[i])}</text>`;
+    if (i % (o.every || 1) === 0) body += `<text class="xl" x="${x + (bw - gap) / 2}" y="${H - (o.n ? 13 : 10)}" text-anchor="middle">${esc(c)}</text>`;
+  });
+  if (o.y) body += `<text class="yl" x="${L}" y="${T - 8}">${esc(o.y)}</text>`;
+  return svg(W, H, body, o.label || "막대");
+}
+
+const DATA = {
+  mort_weekly(S) {
+    const M = S.mort_weekly, weeks = S.period.weeks;
+    const top = nice(Math.max(1, ...M.regions.flatMap((r) => r.values || [])));
+    const cells = M.regions.map((r) => `<div><div class="vz-mt">${esc(r.name)} <span class="muted">${r.farms}곳</span></div>${r.hidden
+      ? `<div class="vz-hidden">동의 어가 ${S.farms.small_group}곳 미만이라 숨김</div>`
+      : vbars(weeks, r.values, { max: top, every: 3, w: 220, h: 170, bandIdx: r.alert_weeks, unit: M.unit, label: r.name })}</div>`).join("");
+    return box(S, `<div class="vz-multi">${cells}</div>`, `주 = 월요일 시작 (${weeks[0]}~) · 노란 띠 = 그 권역에 주의보·경보(28℃)가 있던 주 (실측 수온으로 앱 계산) · 다섯 칸 모두 같은 세로축 (${M.unit})`);
+  },
+  report_steps(S) {
+    const st = S.report_steps, max = Math.max(1, ...st.map((s) => s.value || 0));
+    const W = 340, rowH = 36, L = 118, H = st.length * rowH + 8;
+    let body = "";
+    st.forEach((s, i) => {
+      const w = s.value == null ? 0 : ((W - L - 60) * s.value) / max;
+      body += `<text class="cl" x="${L - 8}" y="${6 + i * rowH + 19}" text-anchor="end">${esc(s.label)}</text>` + (s.value == null
+        ? `<rect class="mk" x="${L}" y="${6 + i * rowH + 4}" width="${W - L - 60}" height="${rowH - 12}" rx="4"/><text class="nl" x="${L + 6}" y="${6 + i * rowH + 19}">${esc(s.note)}</text>`
+        : `<rect class="mk-real" x="${L}" y="${6 + i * rowH + 4}" width="${Math.max(w, 2)}" height="${rowH - 12}" rx="4"/><text class="nl" x="${L + w + 6}" y="${6 + i * rowH + 19}">${fmt(s.value)}곳</text>`);
+    });
+    return box(S, svg(W, H, body, "신고 단계"), "어가 수 (이름 없이) · 시·군·구 신고는 칸이 없어 빗금");
+  },
+  sea_tank_diff(S) {
+    const v = S.sea_tank_diff.values, weeks = S.period.weeks, W = 340, H = 200, L = 34, R = 8, T = 16, B = 28, n = v.length;
+    const m = Math.max(0.5, ...v.filter((x) => x != null).map(Math.abs)), lim = Math.ceil(m * 2) / 2, mid = T + (H - T - B) / 2;
+    const x = (i) => L + ((W - L - R) * (i + 0.5)) / n, y = (d) => mid - ((H - T - B) / 2) * (d / lim);
+    const pts = v.map((d, i) => (d == null ? null : [x(i), y(d), d]));
+    let body = `<line class="zero" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/><text class="yl" x="${L - 6}" y="${mid + 4}" text-anchor="end">0</text>
+      <text class="yl" x="${L - 6}" y="${T + 4}" text-anchor="end">+${lim}</text><text class="yl" x="${L - 6}" y="${H - B}" text-anchor="end">−${lim}</text>
+      <path class="ln-real" d="${pts.filter(Boolean).map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("")}"/>`;
+    pts.forEach((p, i) => p && (body += `<circle class="dot-real" cx="${p[0]}" cy="${p[1]}" r="4"><title>${esc(weeks[i])}주: ${p[2] > 0 ? "+" : ""}${p[2]}℃</title></circle>`));
+    weeks.forEach((w, i) => i % 3 === 0 && (body += `<text class="xl" x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(w)}</text>`));
+    body += `<text class="ref-t" x="${L + 4}" y="${T + 10}">수조가 더 따뜻</text><text class="ref-t" x="${L + 4}" y="${H - B - 4}">수조가 더 시원</text>`;
+    return box(S, svg(W, H, body, "수조 − 바다 수온"), "주 평균 (수조 = 사육관리일지, 바다 = 관할 관측소 하루 최고)");
+  },
+  temp_mort_rate(S, v) {
+    const d = S.temp_mort_rate;
+    return box(S, vbars(d.cats, d.values, { n: d.n, labels: true, y: d.unit, unit: d.unit, h: 220 }),
+      "가로 = 수조 수온(℃) · 아래 숫자 n = 어가·일 수 · 수온은 사육관리일지 · 보유는 수조 정보 마릿수");
+  },
+  care_groups(S) {
+    const d = S.care_groups;
+    return box(S, vbars(d.cats, d.values, { n: d.n, labels: true, y: d.unit, unit: d.unit, h: 210 }),
+      "특보 날 할 일 체크 비율로 어가를 나눔 · n = 어가 수 · 원인이라고 단정하지 않음 (함께 나타나는 경향)");
+  },
+  symptom_heat(S) { return heatData(S, S.symptom_heat.rows, S.period.weeks, S.symptom_heat.values, S.symptom_heat.unit, "증상이 적힌 폐사 마릿수 ÷ 권역의 동의 어가 수 (어가가 많은 권역이 늘 진하게 보이지 않게) · 증상 종류별 건수는 오른쪽"); },
+  mort_heat(S) {
+    const R = S.mort_weekly.regions;
+    return heatData(S, R.map((r) => `${r.name} (${r.farms}곳)`), S.period.weeks, R.map((r) => r.values && r.values.map((x) => Math.round(x / r.farms))), "어가당 폐사 마릿수", `동의 어가가 ${S.farms.small_group}곳 미만인 권역은 줄 전체를 숨김 (합계로 거꾸로 계산되지 않게 한 칸 더 숨기는 규칙은 확정 전)`);
+  },
+  symptom_kinds(S) {
+    const d = S.symptom_kinds, max = Math.max(1, ...d.values);
+    return box(S, hbars(d.cats, { heights: d.values.map((x) => x / max * 0.95), values: d.values.map(fmt), real: true, label: "증상 종류" }), d.note);
+  },
+  flow_monthly(S) {
+    const m = S.flow_monthly.months, cats = MONTHS, W = 340, H = 210, L = 44, R = 8, T = 16, B = 28, n = 12;
+    const top = nice(Math.max(1, ...m.map((x) => Math.max(x.in, x.out)))), mid = T + (H - T - B) / 2, bw = (W - L - R) / n, k = (H - T - B) / 2 / top;
+    let body = `<line class="zero" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/>
+      <text class="yl" x="${L - 6}" y="${T + 4}" text-anchor="end">+${short(top)}</text><text class="yl" x="${L - 6}" y="${H - B}" text-anchor="end">−${short(top)}</text>`;
+    m.forEach((x, i) => {
+      const X = L + i * bw + 3;
+      body += `<rect class="mk-real" x="${X}" y="${mid - x.in * k}" width="${bw - 6}" height="${x.in * k}" rx="3"><title>${i + 1}월 입식 ${fmt(x.in)}마리</title></rect>
+        <rect class="mk-out" x="${X}" y="${mid + 1}" width="${bw - 6}" height="${x.out * k}" rx="3"><title>${i + 1}월 출하 ${fmt(x.ship)} + 폐사 ${fmt(x.dead)}마리</title></rect>`;
+      if (i % 2 === 0) body += `<text class="xl" x="${X + (bw - 6) / 2}" y="${H - 8}" text-anchor="middle">${cats[i]}</text>`;
+    });
+    return box(S, svg(W, H, body, "월별 들어온 것·나간 것") + `<div class="vz-legend"><i class="sw-real"></i>들어옴 (입식)<i class="sw-out"></i>나감 (출하 + 폐사)</div>`, "마리 · 칸에 마우스를 올리면 출하·폐사를 나눠 보여 줌");
+  },
+  stock_monthly(S) {
+    const d = S.stock_monthly;
+    return box(S, vbars(MONTHS, d.values, { every: 2, y: "마리", unit: "마리" }), d.note);
+  },
+  completeness(S) { return box(S, metersData(S.completeness.map((c) => ({ label: c.label, pct: c.pct, sub: `${fmt(c.n)}건` }))), "괄호 안 칸이 채워진 기록의 비율 · 양식별 필수 칸 목록은 확정 전"); },
+  consent(S) {
+    const c = S.consent, all = Object.values(c).reduce((a, b) => a + b, 0) || 1;
+    return box(S, metersData(Object.entries(c).map(([k, v]) => ({ label: k, pct: Math.round((100 * v) / all), sub: `${v}곳` }))), `전체 ${all}곳 중 '동의'만 통계에 셈 · 지금 셈: ${S.farms.counted}곳`);
+  },
+};
+
+function heatData(S, rows, cols, values, unit, note) {
+  const W = 560, L = 96, T = 8, cw = (W - L - 6) / cols.length, ch = 30, H = T + rows.length * ch + 24;
+  const all = values.flat().filter((x) => x != null), max = Math.max(1, ...all);
+  let body = "";
+  rows.forEach((r, i) => {
+    body += `<text class="cl" x="${L - 8}" y="${T + i * ch + 19}" text-anchor="end">${esc(r)}</text>`;
+    cols.forEach((c, j) => {
+      const v = values[i] ? values[i][j] : null;
+      const lv = v == null ? null : v === 0 ? 0 : Math.min(4, 1 + Math.floor((v / max) * 3.999));
+      body += `<rect x="${L + j * cw + 1}" y="${T + i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" class="${lv == null ? "cell-hide" : "cell g" + lv}"><title>${esc(r)} ${esc(c)}주: ${v == null ? "숨김 (3곳 미만)" : fmt(v) + " " + unit}</title></rect>`;
+    });
+  });
+  cols.forEach((c, j) => j % 2 === 0 && (body += `<text class="xl" x="${L + j * cw + cw / 2}" y="${H - 6}" text-anchor="middle">${esc(c)}</text>`));
+  return box(S, svg(W, H, body, unit) + `<div class="vz-legend"><span>0</span><i class="sw g0"></i><i class="sw g2"></i><i class="sw g4"></i><span>많음 (${fmt(max)} ${esc(unit)})</span><i class="sw-hide"></i>3곳 미만 숨김</div>`, note);
+}
+
+function metersData(items) {
+  return `<div class="meters">${items.map((it) => `<div class="mt-row"><span class="mt-name">${esc(it.label)}</span>
+    <span class="mt-track"><span class="mt-fill real" style="width:${it.pct ?? 0}%"></span></span>
+    <span class="mt-v">${it.pct == null ? "—" : it.pct + "%"}<small> ${esc(it.sub || "")}</small></span></div>`).join("")}</div>`;
+}
+
+// ia.json의 viz.stat 키 → 값이 있는 도식. 키가 없거나 통계가 없으면 null (모양 견본을 그대로 씀)
+export function renderData(v, S) {
+  if (!v?.stat || !S || !DATA[v.stat]) return null;
+  try { return DATA[v.stat](S, v); } catch { return null; }
+}
+
 // ---- 실데이터: 달력 칸 그림 (관측소 × 날짜, 칸 = 특보 단계)
 export function alertCalendar(series) { // series: [{name, days:[{date, water_temp, alert_level}]}]
   const dates = [...new Set(series.flatMap((s) => s.days.map((d) => d.date)))].sort();

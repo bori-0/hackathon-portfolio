@@ -1,0 +1,15 @@
+{
+  "name": "Input/QuickRecord",
+  "file_name": "InputQuickRecord",
+  "variants": "Empty · Filled · Focus · Error",
+  "screens": "S-01, S-05",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x144 y422 폭440 높이53 영역. 흰 알약 입력창 안에 ButtonPrimary '기록'이 들어간 모양. 문구는 copy/s-01.json의 quick_record_placeholder. 화면에 안 보이더라도 label 필수. 입력 내용은 S-05 초안 확인으로 넘긴다.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "placeholder": "말하듯 적어 보세요. 예: 오늘 광어 30마리 폐사",
+  "label": "기록 내용",
+  "minimum_height": 44,
+  "radius": "999px"
+}

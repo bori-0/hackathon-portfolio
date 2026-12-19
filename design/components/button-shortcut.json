@@ -1,0 +1,29 @@
+{
+  "name": "Button/Shortcut",
+  "file_name": "ButtonShortcut",
+  "variants": "Default · Hover · Focus",
+  "screens": "S-01",
+  "note": "시안 design/assets/s-01/home-desktop.webp 의 x144 y781 폭1152 높이56 영역. 흰 알약 버튼 5개, 222×54px, 간격 10px, 테두리 --color-border. 32px 아이콘과 글자. 문구·이동 경로는 copy/s-01.json. 좁은 화면에서는 줄바꿈.",
+  "assets": [
+    "frontend/assets/ui/s-01/icon-water-temp.svg",
+    "frontend/assets/ui/s-01/icon-shipment.svg",
+    "frontend/assets/ui/s-01/icon-records.svg",
+    "frontend/assets/ui/s-01/icon-report.svg",
+    "frontend/assets/ui/s-01/icon-docs.svg"
+  ],
+  "figma": "",
+  "status": "todo",
+  "at": "2026-12-18T00:40:18+09:00",
+  "purpose": "오늘의 양식장 바로가기",
+  "size": "222.4 x 54px 권장",
+  "radius": "27px",
+  "background": "#FFFFFF",
+  "border": "var(--color-border)",
+  "icon_backgrounds": [
+    "#C1E7F2",
+    "#E7ECDF",
+    "#F1E7DB",
+    "#FFF2D0",
+    "#F1E7DB"
+  ]
+}

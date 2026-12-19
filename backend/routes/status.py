@@ -8,15 +8,26 @@ GET /api/status — 해역의 현재 수온과 특보 단계 (F-01). 단계 판�
     alert_since: date
     source: str (필수)
     checked_at: datetime (필수)
-진짜로 만들면 mock(...)을 지우고 실제 값을 돌려준다.
+수온은 국립해양조사원 조위관측소 값을 1시간마다 받아 쌓은 것 (backend/water.py).
 """
-from fastapi import APIRouter, Body, Response  # noqa: F401
+from fastapi import APIRouter, HTTPException, Response  # noqa: F401
 
+from .. import water
 from ._mock import mock
 
 router = APIRouter()
 
+water.start_background()
+
 
 @router.get("/api/status")
 def status(farm_id: str | None = None, response: Response = None):
-    return mock(response, {'region': '예시 region', 'water_temp': 12.5, 'alert_level': '예시 alert_level', 'alert_since': '2026-12-20', 'source': '예시 source', 'checked_at': '2026-12-20T10:00:00+09:00'})
+    water.collect_if_stale()
+    try:
+        cur = water.current(farm_id)
+    except Exception:  # noqa: BLE001 — DB 오류 내용(주소 등)을 화면에 내보내지 않는다
+        raise HTTPException(503, "수온을 불러오지 못했어요 (확인 필요)") from None
+    if not cur:  # 키가 없거나 아직 한 번도 못 받음 → 지어내지 않고 '확인 필요' (X-Mock: 화면·검사가 가짜로 봄)
+        return mock(response, {"region": "제주 연안", "water_temp": 0.0, "alert_level": "확인 필요", "alert_since": None,
+                               "source": "수온을 아직 받지 못했어요 (확인 필요)", "checked_at": water.now_iso()})
+    return cur

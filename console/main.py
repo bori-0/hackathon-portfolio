@@ -56,7 +56,7 @@ async def pin_guard(request: Request, call_next):
         if given != PIN:
             return JSONResponse({"detail": "팀 PIN이 필요해요"}, status_code=401)
     resp = await call_next(request)
-    # 무언가 저장한 직후에는 공유 DB 동기화를 바로 깨운다 (다음 주기 1.5초를 기다리지 않게)
+    # 무언가 저장한 직후에는 공유 DB 동기화를 바로 깨운다 (다음 동기화 주기를 기다리지 않게)
     if request.method == "POST" and p.startswith("/api/") and resp.status_code < 400 and not p.startswith("/api/git/"):
         live.kick(member_of(request))
     # 편집툴 화면 파일(app.js 등)은 매번 바뀌었는지 서버에 묻게 한다 (안 바뀌었으면 304라 가볍다).

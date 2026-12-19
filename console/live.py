@@ -4,7 +4,7 @@
   원본은 DB, 내 폴더는 사본이다. 사본이 있어야 각자의 AI(Claude Code·VS Code)가 git 없이 최신 기획을 읽는다.
 
   - 내가(편집툴이든 AI든) 공유 파일을 고치면 → 몇 초 안에 DB로 올라가고 팀원 폴더에 내려간다
-  - 팀원이 고친 것은 → 1.5초마다 DB의 rev를 보고 내 폴더에 쓴다 → 화면에 알림(SSE)
+  - 팀원이 고친 것은 → 5초마다(CONSOLE_SYNC_SEC) DB의 rev를 보고 내 폴더에 쓴다 → 화면에 알림(SSE)
   - git pull·브랜치 이동으로 예전 내용이 덮이면 → 예전 버전임을 알아보고 DB 최신본으로 되돌린다 (올리지 않음)
   - 둘이 거의 동시에 고치면 → 먼저 DB에 들어간 쪽이 이기고, 진 쪽 내용은 .console/conflicts/에 남긴다
   - 지우기는 편집툴 버튼(live.delete)으로만 퍼진다. 브랜치 이동으로 파일이 사라지면 다시 받아 온다
@@ -49,7 +49,10 @@ CREATE TABLE IF NOT EXISTS console.file_revs (
 MAX_BYTES = 3 * 1024 * 1024
 STATE_DIR = ".console"
 SKIP_NAMES = {".gitkeep", ".DS_Store", "Thumbs.db"}
-INTERVAL = 1.5
+# 팀원 변경을 받으러 DB를 보는 주기(초). DB가 해외에 있으면 한 번 맞추는 데 1초 넘게 걸려서,
+# 1.5초마다 돌면 편집툴이 쉬지 못하고 다른 요청이 줄을 선다 → 기본 5초 (.env CONSOLE_SYNC_SEC로 바꿈).
+# 내가 저장한 것은 kick()으로 바로 올라가니 이 주기와 상관없다.
+INTERVAL = max(1.0, float(config.env("CONSOLE_SYNC_SEC") or 5))
 
 _lock = threading.RLock()
 _subs_lock = threading.Lock()   # 알림 구독 목록 전용. 동기화(_lock, DB 왕복 수 초)와 분리해야 SSE 연결이 서버 전체를 멈추지 않는다

@@ -31,5 +31,7 @@ jobs:
         run: python -m backend.db_init
       - name: 할 일 기본 목록 넣기 (task_templates, 관리요령 2025)
         run: python scripts/seed_task_templates.py
+      - name: 신고 안내 규칙 넣기 (report_rules)
+        run: python scripts/seed_report_rules.py
       - name: 자동 검사
         run: python scripts/check.py

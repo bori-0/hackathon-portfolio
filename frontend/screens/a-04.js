@@ -46,6 +46,12 @@ export default async function render(el, screen, { t }) {
     if (step === 1) drawTerms(top);
     else if (step === 2) drawInfo(top);
     else drawOtp(top);
+    // 시연용: 가입·문자 인증을 건너뛰고 로그인된 상태로 홈으로 (실제 가입 아님)
+    const skip = document.createElement("button");
+    skip.type = "button"; skip.className = "fx-link"; skip.style.cssText = "align-self:center;min-height:44px;font-size:14px;margin-top:8px";
+    skip.textContent = t("demo_skip", "시연용으로 건너뛰기 (로그인된 상태로 시작)");
+    skip.onclick = () => { clearTimers(); ui.demoLogin(); ui.go("/"); };
+    el.querySelector(".fx-body")?.append(skip);
     window.scrollTo(0, 0);
   }
   // 화면 틀 + 뒤로가기는 앞 단계로

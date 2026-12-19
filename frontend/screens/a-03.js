@@ -27,6 +27,7 @@ export default async function render(el, screen, { t }) {
       <p class="a03-login">${e(t("have_account", "이미 계정이 있으신가요?"))} <a href="#/a-06">${e(t("login", "로그인"))}</a></p>
       ${ui.btn(t("social", "연동 로그인"), { kind: "secondary", attrs: 'data-go="/a-05"' })}
       ${ui.btn(t("guest", "게스트로 둘러보기"), { kind: "dashed", attrs: 'data-act="guest"' })}
+      <button type="button" class="fx-link" data-act="demo" style="align-self:center;min-height:44px;font-size:15px">${e(t("demo_skip", "시연용으로 건너뛰기 (로그인된 상태로 시작)"))}</button>
     </div>
     <p class="fx-note center" style="font-size:12px;margin-top:28px">${e(t("guest_note", "게스트는 보기와 계산만 되고 저장은 안 돼요"))}</p>`;
   const img = body.querySelector("img");
@@ -34,4 +35,5 @@ export default async function render(el, screen, { t }) {
   img.onclick = () => { img.style.transform = img.style.transform ? "" : "rotate(-6deg)"; }; // Pose=2 꼬리 튕김
   ui.bind(el);
   el.querySelector('[data-act="guest"]').onclick = () => { ui.setState({ user: { guest: true } }); ui.go("/"); };
+  el.querySelector('[data-act="demo"]').onclick = () => { ui.demoLogin(); ui.go("/"); };
 }

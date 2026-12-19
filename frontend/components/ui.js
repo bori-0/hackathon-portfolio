@@ -101,6 +101,12 @@ export function setState(patch) {
 }
 export const isGuest = () => !!getState().user?.guest;
 export const isLoggedIn = () => !!getState().user && !getState().user.guest;
+// 시연용 로그인: 회원가입·문자 인증 없이 대표 계정(가상 어가 '제주수산', farm 1)으로 들어가요.
+// 시작 화면(A-03)·회원가입(A-04)의 [시연용으로 건너뛰기], 또는 주소에 ?login=demo 를 붙이면 돼요. 로그아웃(설정 S-27)으로 풀려요
+export function demoLogin() {
+  setState({ user: { id: "demo", name: "시연 계정", phone: "", address: "서귀포시 대정읍", via: "demo" }, onboarded: true, notifAsked: true, farmId: 1 });
+}
+try { if (new URLSearchParams(location.search).get("login") === "demo" && !isLoggedIn()) demoLogin(); } catch { /* 주소 읽기 실패는 무시 */ }
 // 글자 크기(설정 S-27): 앱 어디서 열어도 저장된 값으로 맞춘다
 document.documentElement.style.zoom = { 크게: "1.12", "아주 크게": "1.25" }[getState().fontScale] || "1";
 export const currentFarm = () => { const s = getState(); return s.farms.find((f) => f.id === s.farmId) || s.farms[0]; };

@@ -53,7 +53,7 @@ function bars(cats, o = {}) {
 // ---- 권역별 작은 막대 묶음 (같은 세로축)
 function multiples(o = {}) {
   return `<div class="vz-multi">${REGIONS.map((r, k) => `<div><div class="vz-mt">${r}</div>${bars(WEEKS, { ...o, seed: k, every: 2, label: r, quiet: true, w: 220, h: 170 })}</div>`).join("")}</div>
-    <div class="vz-legend"><i class="sw-late"></i>최근 ${o.late}주: 아직 덜 모임 (기록이 늦게 들어옴) · 노란 띠 = 특보 기간 · 다섯 칸 모두 같은 세로축</div>`;
+    <div class="vz-legend"><i class="sw-late"></i>최근 ${o.late}주: 아직 덜 모임 (기록이 늦게 들어옴) · 분홍 띠 = 특보 기간 · 다섯 칸 모두 같은 세로축</div>`;
 }
 
 // ---- 가로 막대 (많은 순)
@@ -201,7 +201,7 @@ const DATA = {
     const cells = M.regions.map((r) => `<div><div class="vz-mt">${esc(r.name)} <span class="muted">${r.farms}곳</span></div>${r.hidden
       ? `<div class="vz-hidden">동의 어가 ${S.farms.small_group}곳 미만이라 숨김</div>`
       : vbars(weeks, r.values, { max: top, every: 3, w: 220, h: 170, bandIdx: r.alert_weeks, unit: M.unit, label: r.name })}</div>`).join("");
-    return box(S, `<div class="vz-multi">${cells}</div>`, `주 = 월요일 시작 (${weeks[0]}~) · 노란 띠 = 그 권역에 주의보·경보(28℃)가 있던 주 (실측 수온으로 앱 계산) · 다섯 칸 모두 같은 세로축 (${M.unit})`);
+    return box(S, `<div class="vz-multi">${cells}</div>`, `주 = 월요일 시작 (${weeks[0]}~) · 분홍 띠 = 그 권역에 주의보·경보(28℃)가 있던 주 (실측 수온으로 앱 계산) · 다섯 칸 모두 같은 세로축 (${M.unit})`);
   },
   report_steps(S) {
     const st = S.report_steps, max = Math.max(1, ...st.map((s) => s.value || 0));

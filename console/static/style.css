@@ -266,3 +266,9 @@ button.is-busy::before, .empty.loading::before { content: ""; display: inline-bl
   border-top-color: var(--accent); animation: spin .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .spin, .busy-bar::before, button.is-busy::before, .empty.loading::before { animation-duration: 2.4s; } }
 @media (max-width: 700px) { .busy span:not(.spin) { display: none; } }
+
+/* ---------- 깃허브 탭: 커밋 메시지 + 자동 작성 ---------- */
+.msg-box { flex: 1 1 100%; display: flex; gap: 6px; align-items: flex-start; min-width: 260px; }
+.row:has(> .msg-box) { flex-wrap: wrap; }
+.msg-box textarea { flex: 1; resize: none; min-height: 34px; line-height: 1.45; font-family: inherit; overflow-y: auto; }
+.msg-box .btn { white-space: nowrap; }

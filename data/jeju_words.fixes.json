@@ -1,0 +1,4 @@
+{
+  "about": "제주어사전 PDF 파싱 결과를 사람이 고친 값. scripts/parse_jeju_dict.py --fixes 가 읽는다. 글자 그림으로 빠진 옛한글은 data/jeju_glyphs.json 이 자동으로 채우므로, 여기에는 그 밖에 손으로 고칠 것만 둔다. extracted = 파서가 뽑은 표제어(쪽과 함께 찾는 열쇠), headword = 고친 표제어, raw = 고친 원문(없으면 그대로).",
+  "fixes": []
+}

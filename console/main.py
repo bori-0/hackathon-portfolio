@@ -59,6 +59,10 @@ async def pin_guard(request: Request, call_next):
     # 무언가 저장한 직후에는 공유 DB 동기화를 바로 깨운다 (다음 주기 1.5초를 기다리지 않게)
     if request.method == "POST" and p.startswith("/api/") and resp.status_code < 400 and not p.startswith("/api/git/"):
         live.kick(member_of(request))
+    # 편집툴 화면 파일(app.js 등)은 매번 바뀌었는지 서버에 묻게 한다 (안 바뀌었으면 304라 가볍다).
+    # 없으면 브라우저가 예전 app.js를 캐시에서 그대로 써서, 편집툴을 고쳐도 화면이 안 바뀐다.
+    if p == "/console" or p.startswith("/console/"):
+        resp.headers["Cache-Control"] = "no-cache"
     return resp
 
 
@@ -324,7 +328,7 @@ def del_item(request: Request, p: dict = Body(...)):
 
 @app.post("/api/checklist/refresh")
 def refresh():
-    checks.invalidate()
+    checks.invalidate(all_apis=True)  # '새로 확인' 버튼: AI API까지 다시 확인
     return ok()
 
 
@@ -910,6 +914,13 @@ def git_pr_merge(request: Request, p: dict = Body(...)):
     store.log(member_of(request), "git", f"PR #{p.get('number')} 병합")
     checks.invalidate()
     return js(r)
+
+
+@app.post("/api/git/suggest-message", dependencies=G)
+def git_suggest_message(request: Request, p: dict = Body(default={})):
+    """고른 파일 + 브랜치의 체크리스트 항목 + 마지막 커밋 뒤 내 편집툴 작업 이력으로 커밋 메시지 초안"""
+    from . import commitmsg
+    return js(commitmsg.suggest(p.get("paths") or [], member_of(request)))
 
 
 @app.post("/api/git/commit", dependencies=G)

@@ -54,6 +54,9 @@ STATION_POS = {
 # 특보 기준 (CLAUDE.md 0장): 예비특보 25℃, 주의보 28℃, 경보 28℃ 3일 이상
 PRE_ALERT, WATCH = 25.0, 28.0
 WARNING_DAYS = 3
+# 해제: 주의보는 기준(28℃)보다 낮은 수온이 5일 이상 이어지면 해제 (기획서 5-2, 2026 고수온·적조 종합대책 참고4)
+# 그 전에는 하루 수온이 내려가도 주의보로 둔다. 경보의 해제 기준은 자료에 없어 3일 연속이 끊기면 주의보로 본다
+RELEASE_DAYS = 5
 LEVEL_NONE = "없음"
 
 COLLECT_EVERY_SEC = int(os.environ.get("WATER_COLLECT_MIN", "60")) * 60
@@ -82,12 +85,25 @@ def day_level(temp: float | None, streak_ge_watch: int) -> str:
 
 
 def judge_days(daily: list[tuple[dt.date, float]]) -> list[tuple[dt.date, float, str]]:
-    """날짜순 (날짜, 하루 최고 수온) → (날짜, 수온, 단계). 날짜가 비면 연속이 끊긴 것으로 본다."""
+    """날짜순 (날짜, 하루 최고 수온) → (날짜, 수온, 단계). 날짜가 비면 연속이 끊긴 것으로 본다.
+    주의보·경보가 한 번 나면 28℃ 아래가 RELEASE_DAYS일 이어질 때까지 '주의보'로 둔다 (해제 기준)."""
     out, streak, prev = [], 0, None
+    watch_on, below = False, 0  # 주의보·경보가 이어지는 중인지, 그 뒤 28℃ 아래가 며칠째인지
     for d, t in sorted(daily):
         contiguous = prev is not None and (d - prev).days == 1
+        if not contiguous:
+            watch_on, below = False, 0
         streak = (streak + 1 if contiguous else 1) if t >= WATCH else 0
-        out.append((d, t, day_level(t, streak)))
+        level = day_level(t, streak)
+        if t >= WATCH:
+            watch_on, below = True, 0
+        elif watch_on:
+            below += 1
+            if below < RELEASE_DAYS:
+                level = "주의보"
+            else:
+                watch_on = False
+        out.append((d, t, level))
         prev = d
     return out
 

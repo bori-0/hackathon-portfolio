@@ -230,7 +230,7 @@ function opsLive() { // 운영: 관측소별 마지막 관측과 늦음 (실데�
     ${live ? `<table class="t"><thead><tr><th>관측소</th><th>코드</th><th>마지막 관측</th><th style="text-align:right">지난 시간</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`
       : `<p class="src warn">${esc(dataLabel())}</p>`}
     <div class="src">1시간마다 받아요 · 2시간 넘으면 '조금 늦음', 24시간 넘으면 '갱신 늦음'</div>
-    <h2 class="sec">어가 → 관할 관측소 (임시 기준, backend/water.py)</h2>
+    <h2 class="sec">어가 → 관할 관측소 (2026-12-19 확정, backend/water.py)</h2>
     <table class="t"><thead><tr><th>어가 주소에 이 말이 있으면</th><th>관할 관측소</th></tr></thead><tbody>${map}</tbody></table>
     <h2 class="sec">정할 것</h2>`;
 }

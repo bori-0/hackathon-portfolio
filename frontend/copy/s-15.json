@@ -1,4 +1,21 @@
 {
-  "title": "앱 정보·문의",
-  "desc": "앱 정보와 문의 방법 [미정]"
+  "title": "앱 정보 · 문의",
+  "desc": "앱 정보와 문의 방법 [미정]",
+  "sec_help": "도움말",
+  "row_faq": "자주 묻는 질문",
+  "row_faq_sub": "특보 기준 · 오늘 할 일 · 신고·지원 · 보험",
+  "sec_contact": "문의하기",
+  "row_kakao": "카카오톡으로 문의",
+  "row_kakao_sub": "평일 09:00–18:00",
+  "row_email": "이메일로 문의",
+  "row_email_sub": "답변까지 1~2일",
+  "sec_terms": "약관",
+  "row_terms": "이용약관",
+  "row_privacy": "개인정보 처리방침",
+  "row_oss": "오픈소스 라이선스",
+  "sec_app": "앱 정보",
+  "row_version": "앱 버전",
+  "row_version_sub": "최신 버전이에요",
+  "version": "1.0.0",
+  "contact_tbd": "문의 채널은 준비 중이에요 [미정]"
 }

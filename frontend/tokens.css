@@ -15,6 +15,11 @@
   --alert-warn-bg: #A12A22;  --alert-warn-fg: #FFFFFF;  --alert-warn-line: #A12A22;
   --color-accent-warm: #E0705A;
 
+  /* 노랑 안내(게스트 배너·예시·주의 상자) · 소셜 로그인 브랜드 색 · 히어로 바다 대체 그라데이션 — 2026-12-19 피그마 화면 반영 */
+  --caution-bg: #FFF4D6;   --caution-fg: #7A5300;
+  --brand-kakao: #FEE500;  --brand-naver: #03C75A;
+  --hero-light: #3C8CA6;   --hero-deep: #16475E;
+
   /* temperature widget */
   --temp-bar-normal: #D3E6EC;
   --temp-bar-pre: #8FB8C9;

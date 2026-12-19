@@ -1,8 +1,9 @@
 {
-  "status": "todo",
+  "status": "design",
   "figma": "",
   "owner": "",
-  "notes": "시안 없음. 화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다.",
+  "notes": "화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다. / 피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 167:900",
   "updated_by": "홍미경",
-  "updated_at": "2026-12-19T11:42:35+09:00"
+  "updated_at": "2026-12-19T18:00:00+09:00",
+  "figma_nodes": "167:900"
 }

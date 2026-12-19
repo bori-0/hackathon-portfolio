@@ -2,12 +2,13 @@
   "status": "design",
   "figma": "",
   "owner": "",
-  "notes": "v2 모바일 홈(390×844) 시안: https://claude.ai/artifact/Tfym1tq4J2f1NhugZHrfvP (작성자만 열림). 위→아래: TopBar(홈) → SectionHero(+WidgetTemperature) → BarAlertStage → AccordionTodo(접힘) → CardHarvestCTA, 아래 BottomTabBar 고정. 세부는 design/fishcare_design.md. 예시 수온·단계·할 일은 실제 값이 아니다(가이드 10장).",
+  "notes": "v2 모바일 홈(390×844) 시안: https://claude.ai/artifact/Tfym1tq4J2f1NhugZHrfvP (작성자만 열림). 위→아래: TopBar(홈) → SectionHero(+WidgetTemperature) → BarAlertStage → AccordionTodo(접힘) → CardHarvestCTA, 아래 BottomTabBar 고정. 세부는 design/fishcare_design.md. 예시 수온·단계·할 일은 실제 값이 아니다(가이드 10장). / 피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 167:73, 201:66(어장 선택), 207:410(신고 기한), 218:96(게스트), 221:71·167:2499(로딩)",
   "source": "design/fishcare_design.md",
   "canvas": {
     "mobile_width": 390,
     "mobile_height": 844
   },
   "updated_by": "홍미경",
-  "updated_at": "2026-12-19T11:42:35+09:00"
+  "updated_at": "2026-12-19T18:00:00+09:00",
+  "figma_nodes": "167:73, 201:66(어장 선택), 207:410(신고 기한), 218:96(게스트), 221:71·167:2499(로딩)"
 }

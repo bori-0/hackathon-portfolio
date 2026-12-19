@@ -1,0 +1,19 @@
+{
+  "title_day": "일간 수온",
+  "title_week": "주간 수온",
+  "title_month": "월간 수온",
+  "seg_day": "일",
+  "seg_week": "주",
+  "seg_month": "월",
+  "demo": "시연용 예시",
+  "max": "최고",
+  "avg": "평균",
+  "min": "최저",
+  "by_date": "날짜별 수온",
+  "collapse": "접기",
+  "expand": "펼치기",
+  "over": "기준 넘음",
+  "source": "출처: [수온 데이터 출처] · 매일 06:30 관측 기준",
+  "needs_check": "확인 필요",
+  "limit": "주의보 기준"
+}

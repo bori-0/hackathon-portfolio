@@ -33,5 +33,7 @@ jobs:
         run: python scripts/seed_task_templates.py
       - name: 신고 안내 규칙 넣기 (report_rules)
         run: python scripts/seed_report_rules.py
+      - name: 출하 결정 기준값·위판가 넣기 (shipment_refs, fish_prices)
+        run: python scripts/seed_shipment_refs.py
       - name: 자동 검사
         run: python scripts/check.py

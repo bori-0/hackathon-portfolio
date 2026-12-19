@@ -12,7 +12,16 @@ if (!document.getElementById(CSS_ID)) {
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const fmt = (n) => (n == null || n === "" || Number.isNaN(Number(n)) ? "" : Number(n).toLocaleString("ko-KR"));
-export const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 시연 날짜: 주소 끝에 ?demo=2026-08-01 을 붙이면 그 날짜를 '오늘'로 쓴다 (지난여름 특보 재현, 기획서 0절·8절). ?demo=off 로 끈다
+export const demoDate = () => {
+  try {
+    const q = new URLSearchParams(location.search).get("demo");
+    if (q === "off") localStorage.removeItem("demoDate");
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(q || "")) localStorage.setItem("demoDate", q);
+    return localStorage.getItem("demoDate");
+  } catch { return null; }
+};
+export const today = () => demoDate() || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
 /* ------------------------------------------------------------------ 아이콘 (선 1.9px, 24 viewBox) */
 const P = {

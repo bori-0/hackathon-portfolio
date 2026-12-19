@@ -12,9 +12,9 @@ const CSS = `<style>
 .fx-a04 .fx-body.a04-info { gap: 18px; }
 .fx-a04 .fx-label { font-size: 14px; }
 .fx-a04 .fx-help { font-size: 13px; }
-.fx-a04 .fx-input-wrap input { border-radius: 14px; }
+.fx-a04 .fx-input-wrap input { border-radius: 14px; min-height: 56px; font-size: 16px; }
 .fx-a04 .fx-input-wrap input[readonly] { background: var(--color-bg); cursor: pointer; }
-.fx-a04 .a04-side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; }
+.fx-a04 .a04-side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; border-color: var(--color-border); }
 .fx-a04 .a04-terms { padding: 20px; gap: 4px; }
 .fx-a04 .a04-terms .fx-check { min-height: 52px; }
 .fx-a04 .a04-terms .fx-check-text { font-size: 16px; font-weight: 700; }
@@ -23,7 +23,7 @@ const CSS = `<style>
 .fx-a04 .a04-note { font-size: 13px; display: flex; gap: 8px; align-items: flex-start; padding: 0 4px; }
 .fx-a04 .a04-note .fx-badge { font-size: 12px; min-height: 26px; padding: 0 10px; }
 .fx-a04 .fx-otp input { min-height: 64px; border-radius: 14px; }
-.fx-a04 .a04-resend { min-height: 44px; border-radius: var(--radius-pill); font-size: 14px; padding: 0 14px; }
+.fx-a04 .a04-resend { min-height: 44px; border-radius: var(--radius-pill); font-size: 14px; padding: 0 14px; border-color: var(--color-border); }
 .fx-a04 .a04-resend[disabled] { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border); cursor: default; }
 .fx-a04 .a04-rules { border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 16px; font-size: 13px; line-height: 1.7; color: var(--color-text-muted); }
 .fx-a04 .a04-small { font-size: 13px; padding: 0 4px; }

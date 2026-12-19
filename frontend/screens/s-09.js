@@ -33,6 +33,8 @@ const CSS = `
 .s09 .s09-box .v { font-size: 24px; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .s09 .s09-box .d { font-size: 12px; color: var(--color-text-muted); line-height: 1.5; }
 .s09 .s09-note { font-size: 12px; color: var(--color-text-muted); line-height: 1.5; }
+.s09 .s09-src { font-size: 11px; color: var(--color-text-muted); line-height: 1.5; margin-top: -6px; }
+.s09 .s09-q { font-size: 14px; font-weight: 700; color: var(--color-text); }
 .s09 .s09-rec { border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
 .s09 .s09-rec .h { display: flex; justify-content: space-between; align-items: center; }
 .s09 .s09-rec .h b { font-size: 15px; }
@@ -40,7 +42,7 @@ const CSS = `
 .s09 .s09-pill { min-height: 42px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-bg); font: inherit; font-size: 15px; font-weight: 700; color: var(--color-text); cursor: pointer; width: 100%; margin-top: 4px; }
 .s09 .s09-demo { align-self: flex-start; min-height: 30px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-bg); font: inherit; font-size: 13px; font-weight: 700; color: var(--color-text); cursor: pointer; }
 .s09 .s09-doc { border: 1px solid var(--color-border); border-radius: 12px; padding: 0 16px; }
-.s09 .s09-doc .fx-check { min-height: 62px; }
+.s09 .s09-doc .fx-check { min-height: 62px; padding: 10px 0; }
 .s09 .s09-doc .fx-box { width: 22px; height: 22px; border-radius: 6px; }
 .s09 .s09-doc .fx-check-text { font-size: 15px; font-weight: 700; }
 .s09 .s09-doc .fx-check-text small { font-size: 12px; font-weight: 500; }
@@ -98,10 +100,23 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
       const { data } = await call(APIS.report_guide, { query: { farm_id: String(ui.currentFarm()?.id || 1), end_date: form.endDate } });
       guide = Array.isArray(data?.steps) ? data.steps : null;
     } catch { guide = null; }
+    // 기록(S-08)의 '신고 남은 기한'도 같은 값을 쓰도록 남겨 둔다
+    const c = (guide || []).find((x) => /시·군/.test(x.office || ""));
+    save({ cityDaysLeft: typeof c?.days_left === "number" ? c.days_left : null, cityDaysFor: form.endDate });
   }
 
+  // 신고처별 규칙(report_guide). 남은 기한은 백엔드가 계산한 days_left를 그대로 쓰고, API가 안 되면 화면 계산(종료일 + 10일)으로 대신한다
+  const stepOf = (re) => (guide || []).find((s) => re.test(s.office || ""));
+  const cityStep = () => stepOf(/시·군/);
+  const cityLeft = () => {
+    if (!form.endDate) return null;
+    const c = cityStep();
+    return typeof c?.days_left === "number" ? c.days_left : ui.dday(form.endDate, 10);
+  };
+  const src = (s) => (s?.source ? `<p class="s09-src">${ui.esc(t("source", "출처"))}: ${ui.esc(s.source)}</p>` : "");
+
   function ddayCard() {
-    const n = ui.dday(form.endDate, 10);
+    const n = cityLeft();
     const done = ui.getState().reports?.city;
     const d = done ? t("dday_done", "신고했어요") : n == null ? t("dday_ph", "D-[0]") : n < 0 ? t("dday_over", "기한 지남") : `D-${n}`;
     return `<section class="fx-card s09-dd">
@@ -135,6 +150,7 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
       </div>
       <span class="fx-label">${ui.esc(t("f_ins", "양식수산물 재해보험"))}</span>
       ${seg("ins", [{ v: "no", l: t("ins_no", "미가입") }, { v: "yes", l: t("ins_yes", "가입") }], withIns ? "yes" : "no")}
+      ${withIns ? "" : `<p class="s09-note">${ui.esc(t("ins_note", "모르면 '미가입'으로 안내해요. 가입했다면 수협 준비 자료도 함께 보여 드려요."))}</p>`}
       ${withIns ? `${ui.field({ id: "f-insurer", label: t("f_insurer", "보험사"), value: form.insurer, placeholder: t("ph_insurer", "보험사 이름 입력") }).replace('</span>', ` <small>${ui.esc(t("optional", "선택"))}</small></span>`)}
         <div class="s09-ins"><span>${ui.esc(t("special_label", "고수온 특약 가입"))}</span><span>${ui.esc(t("special_yes", "있음"))}</span></div>` : ""}`, "s09-card");
   }
@@ -147,7 +163,7 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
         <div class="v">${ui.esc(town?.deadline || t("s2_deadline", "지체 없이"))}</div>
         <div class="d">${ui.esc(t("s2_deadline_sub", "피해를 알게 된 즉시 읍·면·동에 알려요"))}</div></div>
       ${ui.field({ id: "f-office", label: t("f_office", "신고할 곳"), value: town?.office || t("ph_office", "[○○읍사무소] 산업팀 · [000-000-0000]"), attrs: "readonly" })}
-      ${town?.needs_check ? ui.needsCheck(t("needs_check", "확인 필요")) : ""}
+      ${town?.needs_check ? ui.needsCheck(t("needs_check", "확인 필요")) : ""}${src(town)}
       <div class="s09-rec">
         <div class="h"><b>${ui.esc(t("rec_title", "폐사 기록"))} ${ex ? ui.example() : ""}</b>${ui.badge(t("auto_link", "자동 연결"))}</div>
         <p>${ui.esc(rec ? `${rec.date} · ${rec.fish || t("fish_default", "광어")} ${ui.fmt(rec.count)}${t("unit_fish", "마리")}` : t("ex_record_line", "[날짜] · 광어 30마리 · [시각]"))}</p>
@@ -158,7 +174,7 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
   }
 
   function step3() {
-    const n = ui.dday(form.endDate, 10);
+    const n = cityLeft(), city = cityStep(), suhyup = stepOf(/수협/);
     const left = form.endDate ? (n < 0 ? t("over", "기한 지남") : `${t("left", "남은 기한")} ${n}${t("days", "일")}`) : `${t("left", "남은 기한")} [0]${t("days", "일")}`;
     const reported = !!ui.getState().reports?.city;
     const payout = Number(String(form.payout).replace(/[^0-9]/g, "")) || 0;
@@ -166,10 +182,12 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
       <button type="button" class="s09-demo" id="b-demo-end">${ui.esc(t("demo_end", "시연: 12월 15일 종료"))}</button>
       <div class="s09-box pre" style="${reported ? "opacity:.45" : ""}"><div class="k">${ui.esc(t("city_due", "시·군 신고 마감"))}</div>
         <div class="v">${ui.esc(left)}</div>
-        <div class="d">${ui.esc(t("city_rule", "재난 종료일부터 10일 이내 · 날짜를 넣으면 계산해요"))}</div></div>`;
+        <div class="d">${ui.esc(form.endDate && city?.deadline ? city.deadline : t("city_rule", "재난 종료일부터 10일 이내 · 날짜를 넣으면 계산해요"))}</div></div>
+      ${src(city)}`;
     // 시안에는 없지만 기한 카드(D-n)를 '신고했어요'로 바꾸려면 필요해서 카드 맨 아래에 둔다
-    const ask = `<span class="fx-label">${ui.esc(t("city_q", "시·군에 신고했나요?"))}</span>
-      ${seg("city", [{ v: "no", l: t("not_yet", "아직") }, { v: "yes", l: t("reported", "신고했어요") }], reported ? "yes" : "no")}`;
+    const ask = `<span class="s09-q">${ui.esc(t("city_q", "시·군에 신고했나요?"))}</span>
+      ${seg("city", [{ v: "no", l: t("not_yet", "아직") }, { v: "yes", l: t("reported", "신고했어요") }], reported ? "yes" : "no")}
+      ${form.endDate ? "" : `<p class="s09-note">${ui.esc(t("end_later", "재난 종료일이 정해지면 남은 기한을 다시 알려 드려요."))}</p>`}`;
     const box = (k, v, d, cls = "") => `<div class="s09-box ${cls}"><div class="k"><span>${ui.esc(k)}</span>${ui.needsCheck(t("needs_check", "확인 필요"))}</div><div class="v">${ui.esc(v)}</div><div class="d">${ui.esc(d)}</div></div>`;
     if (!withIns) {
       return ui.card(`<h2>${ui.esc(t("s3_title", "③ 시·군 신고"))}</h2>${common}
@@ -177,7 +195,7 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
         <p class="s09-note">${ui.esc(t("s3_note", "재해보험에 가입했다면 수협에 사고 접수 후 보험금을 청구하고, 보험금을 뺀 금액이 지원돼요."))}</p>${ask}`, "s09-card");
     }
     return ui.card(`<h2>${ui.esc(t("s3_title", "③ 시·군 신고"))}</h2>${common}
-      ${box(t("suhyup", "수협 사고 접수 · 보험금 청구"), t("suhyup_due", "[기한] 이내"), t("suhyup_sub", "가입한 보험사([보험사])에 피해 사실을 알리고 청구해요").replace("[보험사]", form.insurer || t("ph_insurer_short", "[보험사]")), "pre")}
+      ${box(t("suhyup", "수협 사고 접수 · 보험금 청구"), suhyup?.deadline || t("suhyup_due", "[기한] 이내"), t("suhyup_sub", "가입한 보험사([보험사])에 피해 사실을 알리고 청구해요").replace("[보험사]", form.insurer || t("ph_insurer_short", "[보험사]")), "pre")}${src(suhyup)}
       ${box(t("base_amount", "재해 보상 기준액"), t("ph_amount", "[금액]"), t("base_sub", "피해 규모와 [지원 기준]으로 계산한 값이에요. 보험금과 겹치는 부분은 빠질 수 있어요."))}
       <div class="s09-sup">
         <span class="k">${ui.esc(t("support_est", "지원 (추정)"))}</span>
@@ -256,7 +274,7 @@ export function renderReport(el, screen, { APIS, call, t }, withIns) {
   async function go(n) { readForm(); form.step = n; if (n >= 2) await loadGuide(); draw(); window.scrollTo(0, 0); }
 
   draw();
-  if (form.step >= 2) loadGuide().then(draw);
+  if (form.step >= 2 || form.endDate) loadGuide().then(draw);
 }
 
 export default async function render(el, screen, ctx) {

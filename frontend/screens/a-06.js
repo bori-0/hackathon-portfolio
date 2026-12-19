@@ -11,7 +11,7 @@ const CSS = `<style>
 .fx-a06 .fx-btn { border-radius: var(--radius-pill); min-height: 56px; }
 .fx-a06 .fx-label { font-size: 14px; }
 .fx-a06 .fx-help { font-size: 13px; }
-.fx-a06 .fx-input-wrap input { border-radius: 14px; }
+.fx-a06 .fx-input-wrap input { border-radius: 14px; min-height: 56px; font-size: 16px; }
 .fx-a06 .fx-input-wrap input[disabled] { background: var(--color-bg); }
 .fx-a06 .side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; }
 .fx-a06 .side[disabled] { background: var(--color-bg); color: var(--color-text-muted); border-color: var(--color-border); }

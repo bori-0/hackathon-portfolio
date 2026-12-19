@@ -57,6 +57,19 @@ const CSS = `
 .s06f .auto p { font-size: 12px; color: var(--color-text-muted); }
 .s06f .auto .af { font-size: 12px; font-weight: 800; color: var(--color-primary); }
 .s06f #save { border-radius: var(--radius-pill); margin-top: 4px; }
+.s06-after { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.s06-after h2 { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; }
+.s06-after h2 .ico { color: var(--alert-adv-fg); flex: none; }
+.s06-after .ls { list-style: none; margin: 0; padding: 2px 16px; border: 1px solid var(--color-border); border-radius: 18px; }
+.s06-after .ls li { display: flex; align-items: center; gap: 10px; min-height: 47px; font-size: 14px; }
+.s06-after .ls li + li { border-top: 1px solid var(--color-border); }
+.s06-after .ck { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--color-border-strong); display: flex; align-items: center; justify-content: center; color: var(--color-bg); }
+.s06-after li.on .ck { background: var(--color-primary); border-color: var(--color-primary); }
+.s06-after .l { flex: 1; font-weight: 500; }
+.s06-after .v { font-size: 12px; color: var(--color-text-muted); }
+.s06-after .fx-box-note { font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.s06-after .nc { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); }
+.fx-dim .s06-after + .fx-modal-btns .fx-btn { border-radius: var(--radius-pill); }
 `;
 if (!document.getElementById("css-s-06")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-06">${CSS}</style>`); // IA: 한 기록에 최대 5장 (임시값)
 
@@ -214,12 +227,18 @@ export default async function render(el, screen, { APIS, call, t }) {
         }],
       };
     });
-    // [시안 없음] IA 기준: 저장 뒤 폐사체 처리 전 확인
     // IA: 폐사 기록 직후 신고 안내(S-09)를 연다. 특약 있음이면 S-09가 S-10으로 보낸다
+    // 시안(09 · 폐사체를 처리하기 전에 확인하세요): 아래 시트 · 남긴 값 체크 목록 · 경고 상자 · 확인 필요
+    const row = (on, label, val) => `<li class="${on ? "on" : ""}"><span class="ck" aria-hidden="true">${on ? ui.icon("check", { size: 14 }) : ""}</span><span class="l">${ui.esc(label)}</span><span class="v">${ui.esc(val)}</span></li>`;
     const toReport = await ui.confirmBox({
-      title: t("after_title", "폐사체를 처리하기 전에 확인해요"),
-      body: ui.esc(t("after_body", "사진을 찍어 두었는지, 신고 안내를 봤는지 확인한 뒤 처리해 주세요. 신고에 쓸 수 있어요.")),
-      ok: t("after_report", "신고 안내 보기"), cancel: t("after_list", "기록으로 가기"),
+      sheet: true,
+      extra: `<div class="s06-after"><h2 id="fx-mt">${ui.icon("alert", { size: 22 })}<span>${ui.esc(t("after_title", "폐사체를 처리하기 전에 확인하세요"))}</span></h2>
+        <ul class="ls">${row(rec.count != null, t("after_ck_count", "수량을 남겼어요"), rec.count != null ? `${ui.fmt(rec.count)}${t("unit_fish", "마리")}` : t("needs_check", "확인 필요"))}
+          ${row(!!rec.symptom, t("after_ck_symptom", "증상을 남겼어요"), rec.symptom || "—")}
+          ${row(rec.photos.length > 0, t("after_ck_photo", "사진을 남겼어요"), rec.photos.length ? t("after_photo_n", "{n}장").replace("{n}", rec.photos.length) : "—")}</ul>
+        <p class="fx-box-note warn">${ui.esc(t("after_warn", "처리한 뒤에는 수량과 증상을 다시 확인할 수 없어요. 관할 시·군·구 안내에 따라 처리하고, 병이 의심되면 검체를 남겨 두세요."))}</p>
+        <p class="nc">${ui.needsCheck(t("needs_check", "확인 필요"))}<span>${ui.esc(t("after_nc", "지자체마다 처리 방법이 달라요"))}</span></p></div>`,
+      ok: t("after_report", "신고 안내로 가기"), cancel: t("after_list", "기록 보기"),
     });
     ui.go(toReport ? "/s-09" : "/s-08");
   }

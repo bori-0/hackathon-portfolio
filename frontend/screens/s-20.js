@@ -33,7 +33,9 @@ export default async function render(el, screen, { t }) {
   const docLine = `${p.doc || t("doc_default", "피해 신고서")}${p.photos ? ` · ${t("photo", "사진")} ${p.photos}${t("sheet_unit", "장")}` : ""}`;
   const office = p.office || t("office", "서귀포시 해양수산과");
   const st = ui.getState();
-  const n = ui.dday(st.reports?.endDate, 10);
+  // 남은 기한: 신고 안내(S-09)가 report_guide에서 받아 둔 값(백엔드 계산)을 먼저 쓰고, 없으면 종료일 + 10일 계산
+  const rp = st.reports || {};
+  const n = rp.endDate && rp.cityDaysFor === rp.endDate && typeof rp.cityDaysLeft === "number" ? rp.cityDaysLeft : ui.dday(rp.endDate, 10);
   const ddayTxt = n == null ? "D-?" : n < 0 ? t("over", "기한 지남") : `D-${n}`;
 
   // 완료: 접수 번호를 만들고 한 번만 저장한다 (새로고침해도 두 번 쌓이지 않게 params에 표시)

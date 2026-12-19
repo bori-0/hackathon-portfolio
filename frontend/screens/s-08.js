@@ -4,34 +4,30 @@
 import * as ui from "../components/ui.js";
 
 const md = (d) => (d ? `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일` : "");
-// 시안(10 · S-08) 크기: 칩 36 · 날짜 제목 14 · 카드 패딩 18/20 · 반경 18 · 할 일 줄 14 · 신고 버튼 44 알약
+// 시안(10 · S-08 · 12/19 최신) — 맨 위 꽉 찬 [+ 입식·출하] 알약 · 세그먼트(전체/사육관리일지/폐사일지) · 날짜별 작은 카드(배지+시각 / 제목 / 한 줄)
 const CSS = `
-.s08 .fx-body { gap: 14px; padding-top: 4px; }
-.s08 .fx-chip { min-height: 36px; font-size: 14px; font-weight: 600; padding: 0 14px; }
-.s08 .fx-chip.on { font-weight: 800; }
-.s08 .s08-day { font-size: 14px; font-weight: 500; color: var(--color-text-muted); padding: 8px 4px 0; display: flex; align-items: center; gap: 6px; }
-.s08 .s08-card { padding: 18px 20px; border-radius: 18px; gap: 10px; }
-.s08 .s08-ttl { font-size: 16px; font-weight: 700; }
-.s08 .s08-prog { height: 6px; background: var(--color-tint); }
-.s08 .s08-tasks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.s08 .s08-tasks li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.s08 .s08-tasks li > span:not(.s08-sq) { flex: 1; }
-.s08 .s08-tasks small { font-size: 12px; color: var(--color-text-muted); }
-.s08 .s08-sq { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--color-border-strong); border-radius: 4px; }
+.s08 .fx-body { gap: 10px; padding-top: 4px; }
+.s08 .s08-stock { min-height: 44px; border-radius: var(--radius-pill); font-size: 15px; }
+.s08 .fx-chips.seg .fx-chip { min-height: 36px; font-size: 14px; font-weight: 600; }
+.s08 .fx-chips.seg .fx-chip.on { font-weight: 800; }
+.s08 .s08-forms { align-self: flex-end; min-height: 32px; font-size: 13px; }
+.s08 .s08-day { font-size: 13px; font-weight: 700; color: var(--color-text-muted); padding: 6px 2px 0; display: flex; align-items: center; gap: 6px; }
+.s08 .s08-card { padding: 14px 18px; border-radius: 14px; gap: 4px; }
+.s08 .s08-head { display: flex; align-items: center; gap: 8px; }
+.s08 .s08-head .fx-badge { min-height: 20px; font-size: 11px; padding: 0 6px; }
 .s08 .s08-time { font-size: 12px; color: var(--color-text-muted); }
-.s08 .s08-big { font-size: 19px; font-weight: 800; line-height: 1.4; }
-.s08 .s08-lines { display: flex; flex-direction: column; gap: 2px; margin-top: -4px; }
-.s08 .s08-lines p { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
-.s08 .s08-report { min-height: 44px; border-radius: var(--radius-pill); font-size: 15px; margin-top: 4px; }
-.s08 .s08-none { padding: 14px 20px; font-size: 14px; color: var(--color-text-muted); }
+.s08 .s08-big { font-size: 16px; font-weight: 800; line-height: 1.4; }
+.s08 .s08-line { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
+.s08 .s08-report { align-self: flex-start; min-height: 32px; font-size: 13px; padding: 0; }
+.s08 .s08-none { padding: 12px 18px; font-size: 13px; color: var(--color-text-muted); }
 `;
 if (!document.getElementById("css-s-08")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-08">${CSS}</style>`);
 const addDays = (d, n) => { const x = new Date(d + "T00:00:00+09:00"); x.setDate(x.getDate() + n); return new Date(x.getTime() + 9 * 3600e3).toISOString().slice(0, 10); };
 
 export default async function render(el, screen, { APIS, call, t }) {
-  // IA(12/19 결정): 기록 맨 위 [+ 입식·출하] → S-22. 시안에는 없어 상단 바 오른쪽에 작은 버튼으로 둔다
-  const stockBtn = ui.isGuest() ? "" : `<button class="fx-btn tint sm" data-go="/s-22" style="min-height:36px;font-size:14px">${ui.icon("plus", { size: 16 })}<span>${ui.esc(t("stock_btn", "입식·출하"))}</span></button>`;
-  const body = ui.page(el, { top: ui.topBar({ title: t("title", "기록"), right: stockBtn }), tab: "me", cls: "s08" });
+  // IA(12/19 결정): 기록 맨 위 [+ 입식·출하] → S-22. 시안(12/19)처럼 본문 맨 위 꽉 찬 알약 버튼, 상단 바는 제목만
+  const stockBtn = `<button class="fx-btn primary full s08-stock" data-go="/s-22">${ui.icon("plus", { size: 18 })}<span>${ui.esc(t("stock_btn", "입식·출하"))}</span></button>`;
+  const body = ui.page(el, { top: ui.topBar({ title: t("title", "기록"), back: false }), tab: "me", cls: "s08" });
 
   if (ui.isGuest()) {
     body.innerHTML = ui.card(`<h2 class="fx-h2">${ui.esc(t("guest_title", "가입하면 기록을 남길 수 있어요"))}</h2>
@@ -78,35 +74,37 @@ export default async function render(el, screen, { APIS, call, t }) {
     const careCard = (d) => {
       const c = care[d];
       if (!c) return "";
-      const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+      const shown = c.items.filter((it) => it.done).slice(0, 2); // 시안: 끝낸 할 일 이름만
       return `<section class="fx-card s08-card">
-        <div class="fx-todo-head"><h3 class="s08-ttl">${ui.esc(t("care_title", "사육관리일지"))}</h3>${ui.badge(t("care_prog", "{total}개 중 {done}개 완료").replace("{total}", c.total).replace("{done}", c.done), d === day0 ? "grey" : "solid")}</div>
-        <div class="fx-progress s08-prog"><span style="width:${pct}%"></span></div>
-        ${c.items.length ? `<ul class="s08-tasks">${c.items.slice(0, 5).map((it) => `<li class="${it.done ? "done" : ""}">${it.done ? ui.icon("check", { size: 16 }) : `<span class="s08-sq"></span>`}<span>${ui.esc(it.title)}</span>${it.via ? `<small>${ui.esc(it.via)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+        <div class="s08-head">${ui.badge(t("care_title", "사육관리일지"), "grey")}</div>
+        <b class="s08-big">${ui.esc(t("care_line", "할 일 {total}개 중 {done}개 완료").replace("{total}", c.total).replace("{done}", c.done))}</b>
+        ${shown.length ? `<p class="s08-line">${ui.esc(shown.map((it) => it.title).join(" · "))}</p>` : ""}
       </section>`;
     };
     const deathCard = (r) => {
-      const left = ui.dday(ui.getState().reports?.endDate, 10);
+      // 남은 기한: 신고 안내(S-09)가 report_guide에서 받아 둔 값을 먼저 쓰고, 없으면 종료일 + 10일 계산
+      const rp = ui.getState().reports || {};
+      const left = rp.endDate && rp.cityDaysFor === rp.endDate && typeof rp.cityDaysLeft === "number" ? rp.cityDaysLeft : ui.dday(rp.endDate, 10);
+      const sub = [r.symptom ? `${t("symptom", "증상")}: ${r.symptom}` : "", r.count != null && r.content ? r.content : "",
+        `${t("report_left", "신고 남은 기한")} ${left == null ? "[0]" : left}${t("days", "일")}`].filter(Boolean).join(" · ");
       return `<section class="fx-card s08-card" data-id="${ui.esc(r.id)}" style="cursor:pointer" role="button" tabindex="0">
-        <div class="fx-todo-head"><span>${ui.badge(t("death_tag", "폐사일지"), "warn")} ${r.example ? ui.example() : ""}</span><small class="s08-time">${ui.esc(r.time || "")}</small></div>
+        <div class="s08-head">${ui.badge(t("death_tag", "폐사일지"), "warn")}<small class="s08-time">${ui.esc(r.time || "")}</small>${r.example ? ui.example() : ""}</div>
         <b class="s08-big">${r.tank ? ui.esc(r.tank) + " · " : ""}${ui.esc(t("flatfish", "광어"))} ${r.count != null ? ui.esc(ui.fmt(r.count) + t("unit_fish", "마리")) : ui.esc(r.content || "")}</b>
-        <div class="s08-lines">
-        ${r.api ? "" : `<p>${ui.esc(t("size", "크기"))} ${r.size ? ui.esc(r.size + "cm") : "[00]cm"} · ${ui.esc(t("symptom", "증상"))}: ${ui.esc(r.symptom || "—")}</p>
-        <p>${ui.esc(t("auto_line", "그때 수조 수온 [00.0]°C · 용존산소 [0.0]ppm"))}</p>`}
-        <p>${ui.esc(t("report_left", "신고 남은 기한"))} ${left == null ? "[0]" : ui.esc(left)}${ui.esc(t("days", "일"))}</p></div>
-        <button class="fx-btn primary full s08-report" data-report="1"><span>${ui.esc(t("report_btn", "신고 안내 보기"))}</span></button>
-</section>`;
+        <p class="s08-line">${ui.esc(sub)}</p>
+        <button class="fx-link s08-report" data-report="1">${ui.esc(t("report_btn", "신고 안내 보기"))} ${ui.icon("chevR", { size: 14 })}</button>
+      </section>`;
     };
-    // 입식·출하(S-22)는 수조 하나(S-24)의 [입식·출하 입력]에서 연다 — 시안의 기록 화면에는 입구가 없다
     body.innerHTML = `
-      ${ui.chips("kind", [{ value: "전체", label: t("f_all", "전체") }, { value: "사육관리일지", label: t("f_care", "사육관리일지") }, { value: "폐사일지", label: t("f_death", "폐사일지") }], filter)}
-      <button class="fx-link" data-forms style="align-self:flex-end">${ui.esc(t("forms_btn", "양식으로 서류 만들기"))} ${ui.icon("chevR", { size: 16 })}</button>
+      ${stockBtn}
+      ${ui.chips("kind", [{ value: "전체", label: t("f_all", "전체") }, { value: "사육관리일지", label: t("f_care", "사육관리일지") }, { value: "폐사일지", label: t("f_death", "폐사일지") }], filter).replace('class="fx-chips"', 'class="fx-chips seg"')}
+      <button class="fx-link s08-forms" data-forms>${ui.esc(t("forms_btn", "양식으로 서류 만들기"))} ${ui.icon("chevR", { size: 14 })}</button>
       ${days.map((d, i) => {
-        const ds = deaths.filter((r) => r.date === d);
+        const ds = filter !== "사육관리일지" ? deaths.filter((r) => r.date === d) : [];
+        const cc = filter !== "폐사일지" ? careCard(d) : "";
         const label = d === day0 ? t("today", "오늘") : d === day1 ? t("yesterday", "어제") : "";
         return `<h2 class="s08-day">${ui.esc(label ? label + " · " : "")}${ui.esc(md(d))}${example && i === 0 ? ` ${ui.example()}` : ""}</h2>
-          ${filter !== "폐사일지" ? careCard(d) : ""}
-          ${filter !== "사육관리일지" ? (ds.length ? ds.map(deathCard).join("") : `<div class="fx-card s08-card s08-none">${ui.esc(t("no_death", "폐사 기록 없음"))}</div>`) : ""}`;
+          ${ds.map(deathCard).join("")}${cc}
+          ${!ds.length && !cc ? `<div class="fx-card s08-card s08-none">${ui.esc(t("no_death", "폐사 기록 없음"))}</div>` : ""}`;
       }).join("")}`;
     ui.bind(el);
     ui.onChips(body, "kind", (v) => { filter = v; draw(); });

@@ -18,6 +18,7 @@ const asSheet = () => document.querySelectorAll(".fx-dim").forEach((d) => d.clas
 const CSS = `
 .s25 .fx-body { gap: 14px; padding-top: 4px; }
 .s25 .fx-section-title { font-size: 13px; font-weight: 500; margin: 4px 4px -4px; color: var(--color-text-muted); }
+.s25:not(.s25-add) .fx-section-title { font-weight: 700; color: var(--color-text); } /* 시안: 목록의 "내 양식장 n곳"은 굵게 */
 .s25 .s25-card { padding: 16px 18px; border-radius: 18px; gap: 14px; }
 .s25 .s25-av { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--color-tint); color: var(--color-primary); font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .s25 .s25-name { font-size: 17px; font-weight: 800; }

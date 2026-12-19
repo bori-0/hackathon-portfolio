@@ -10,9 +10,9 @@ const CSS = `<style>
 .fx-a08 .fx-btn { border-radius: var(--radius-pill); min-height: 56px; }
 .fx-a08 .fx-label { font-size: 14px; }
 .fx-a08 .fx-help { font-size: 13px; }
-.fx-a08 .fx-input-wrap input { border-radius: 14px; }
+.fx-a08 .fx-input-wrap input { border-radius: 14px; min-height: 56px; font-size: 16px; }
 .fx-a08 .fx-input-wrap input[disabled] { background: var(--color-bg); }
-.fx-a08 .side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; }
+.fx-a08 .side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; border-color: var(--color-border); }
 .fx-a08 .side[disabled] { background: var(--color-bg); color: var(--color-text-muted); border-color: var(--color-border); }
 .fx-a08 .fx-body { padding-top: 6px; gap: 14px; }
 .fx-a08 .num-card { padding: 20px; gap: 16px; }

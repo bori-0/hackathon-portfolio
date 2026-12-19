@@ -13,8 +13,9 @@ const CSS = `
 .s18 .s18-forms { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .s18 .s18-imp { background: var(--alert-pre-bg); padding: 16px 18px; border-radius: 18px; gap: 10px; font-size: 14px; font-weight: 500; }
 .s18 .s18-imp .fx-btn { min-height: 44px; border-radius: 14px; font-size: 15px; }
-.s18 .s18-voice { padding: 16px 18px; border-radius: 18px; gap: 10px; }
-.s18 .s18-voice b { font-size: 15px; }
+.s18 .s18-voice { display: flex; flex-direction: column; gap: 8px; }
+.s18 .s18-voice .fx-btn { min-height: 44px; border-radius: 14px; font-size: 15px; }
+.s18 .s18-info { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
 .s18 .fx-label { font-size: 13px; font-weight: 500; }
 .s18 .fx-label .fx-badge { min-height: 20px; font-size: 11px; padding: 0 6px; border-radius: 4px; }
 .s18 .fx-field { gap: 6px; }
@@ -95,27 +96,23 @@ export default async function render(el, screen, { APIS, call, t }) {
     const fm = form();
     const aiLine = st.ai ? `<p class="fx-note" style="font-size:13px">${ui.esc(t("ai_pick", "AI가 고른 양식이에요. 맞지 않으면 아래에서 바꿔 주세요."))}</p>
       ${st.ai.candidates.length ? `<div class="fx-chips soft" data-cands>${st.ai.candidates.map((k) => `<button type="button" class="fx-chip" data-value="${ui.esc(k)}">${ui.esc(t("other_form", "다른 양식"))}: ${ui.esc(st.forms.find((x) => x.form_key === k)?.name || k)}</button>`).join("")}</div>` : ""}` : "";
-    body.innerHTML = `
-      <section class="fx-card tint s18-voice">
-        <b>${ui.esc(t("voice_title", "말로 서류 쓰기"))}</b>
-        <p class="fx-note" style="font-size:13px">${ui.esc(t("voice_hint", "예: \"어제 3번 수조 광어 40마리 죽었어\" — 맞는 양식을 골라 칸을 채워 드려요"))}</p>
-        <span class="fx-input-wrap"><input id="v-text" value="${ui.esc(st.text)}" placeholder="${ui.esc(t("ph_speak", "말하거나 입력하세요"))}">
-          <button type="button" class="fx-icon-btn plain" id="b-mic" aria-label="${ui.esc(t("mic_label", "말로 입력"))}" style="position:absolute;right:6px">${ui.icon("mic")}</button></span>
-        ${ui.btn(st.busy ? t("drafting", "양식을 찾는 중…") : t("draft_btn", "양식 찾고 칸 채우기"), { attrs: `id="b-draft" ${st.busy ? "disabled" : ""}` })}
-        ${aiLine}
-      </section>
-      ${st.loadErr ? `<div class="fx-box-note warn">${ui.esc(t("forms_fail", "양식 목록을 불러오지 못했어요."))} <button class="fx-link u" id="b-retry">${ui.esc(t("retry", "다시 시도"))}</button></div>` : ""}
-      ${st.forms.length ? `<div class="fx-chips s18-forms" data-chips="form">${st.forms.map((x) => {
+    // 시안(12 · S-18): 맨 위 양식 칩 → 가져오기 상자 → 칸들 → 버튼. 말로 서류 쓰기(F-11 AI)는 칩 아래 한 줄로 줄이고, 양식 설명·근거는 칸 아래로 내린다
+    const chipsHtml = st.forms.length ? `<div class="fx-chips s18-forms" data-chips="form">${st.forms.map((x) => {
         const on = x.form_key === st.key;
         return `<button type="button" class="fx-chip ${on ? "on" : ""}" data-value="${ui.esc(x.form_key)}" style="${on ? "background:var(--color-text);border-color:var(--color-text)" : ""}">${ui.esc(x.name)}</button>`;
-      }).join("")}</div>` : ""}
-      ${fm ? `
-      <section class="fx-card" style="gap:6px">
-        <b class="fx-h3">${ui.esc(fm.name)}</b>
-        <p class="fx-note" style="font-size:13px">${ui.esc(t("when", "쓰는 때"))}: ${ui.esc(fm.when_to_use)}</p>
-        <p class="s18-basis">${ui.esc(t("basis", "근거"))}: ${ui.esc(fm.basis)}</p>
-        ${fm.official ? `<p class="fx-box-note pre" style="font-size:13px">${ui.esc(t("official_note", "공식 서식이 따로 있어요. 여기 기록은 초안이고, 제출은 공식 서식으로 해요."))}</p>` : ""}
+      }).join("")}</div>` : "";
+    body.innerHTML = `
+      ${st.loadErr ? `<div class="fx-box-note warn">${ui.esc(t("forms_fail", "양식 목록을 불러오지 못했어요."))} <button class="fx-link u" id="b-retry">${ui.esc(t("retry", "다시 시도"))}</button></div>` : ""}
+      ${chipsHtml}
+      <section class="s18-voice">
+        <span class="fx-input-wrap"><input id="v-text" value="${ui.esc(st.text)}" placeholder="${ui.esc(t("ph_speak", "말하거나 입력하세요"))}" aria-label="${ui.esc(t("voice_title", "말로 서류 쓰기"))}">
+          <button type="button" class="fx-icon-btn plain" id="b-mic" aria-label="${ui.esc(t("mic_label", "말로 입력"))}" style="position:absolute;right:6px">${ui.icon("mic")}</button></span>
+        ${ui.btn(st.busy ? t("drafting", "양식을 찾는 중…") : t("draft_btn", "양식 찾고 칸 채우기"), { kind: "secondary", attrs: `id="b-draft" ${st.busy ? "disabled" : ""}` })}
+        <p class="s18-basis">${ui.esc(t("voice_hint", "예: \"어제 3번 수조 광어 40마리 죽었어\" — 맞는 양식을 골라 칸을 채워 드려요"))}</p>
+        ${aiLine}
       </section>
+      ${fm ? `
+      ${fm.official ? `<p class="fx-box-note pre" style="font-size:13px">${ui.esc(t("official_note", "공식 서식이 따로 있어요. 여기 기록은 초안이고, 제출은 공식 서식으로 해요."))}</p>` : ""}
       ${["mortality", "damage_report"].includes(fm.form_key) ? `
       <div class="fx-card tint s18-imp"><span>${ui.esc(t("import_hint", "최근 폐사 기록으로 칸을 채울 수 있어요"))}</span>
         ${ui.btn(t("import", "가져오기"), { ic: "download", attrs: 'id="b-import"' })}</div>` : ""}
@@ -124,8 +121,12 @@ export default async function render(el, screen, { APIS, call, t }) {
         ${ui.btn(t("diag_open", "병성감정의뢰서 초안 보기"), { attrs: 'data-go="/s-33"' })}</div>
       <p class="fx-note">${ui.esc(t("diag_note", "병성감정의뢰서 공식 서식은 확인 중이에요. 병명과 약은 앱이 알려 주지 않아요."))} ${ui.needsCheck(t("needs_check2", "확인 필요"))}</p>` : ""}
       ${fm.fields.map(fieldHtml).join("")}
-      ${ui.btn(t("save", "저장"), { attrs: 'id="b-save"' })}
-      ${fm.form_key === "damage_report" ? ui.btn(t("preview", "미리보기"), { kind: "secondary", attrs: 'id="b-preview"' }) : ""}
+      ${fm.form_key === "damage_report" ? ui.btn(t("preview", "미리보기"), { attrs: 'id="b-preview"' }) : ""}
+      ${ui.btn(t("save", "저장"), { kind: fm.form_key === "damage_report" ? "secondary" : "primary", attrs: 'id="b-save"' })}
+      <section class="s18-info">
+        <p class="s18-basis"><b>${ui.esc(fm.name)}</b> · ${ui.esc(t("when", "쓰는 때"))}: ${ui.esc(fm.when_to_use)}</p>
+        <p class="s18-basis">${ui.esc(t("basis", "근거"))}: ${ui.esc(fm.basis)}</p>
+      </section>
       ${st.recent.length ? `<h2 class="fx-section-title" style="font-size:13px;margin:6px 4px -6px">${ui.esc(t("recent", "최근 저장한 기록"))}</h2>
       <div class="fx-card flat s18-recent">${st.recent.slice(0, 5).map((r) => ui.row({ title: r.date || t("no_date", "날짜 없음"), sub: summary(fm, r.fields) })).join("")}</div>` : ""}` :
       (st.forms.length ? `<p class="fx-note">${ui.esc(t("pick_form", "위에서 양식을 고르거나, 말로 서류 쓰기를 해 보세요."))}</p>` : "")}`;

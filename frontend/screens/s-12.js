@@ -14,7 +14,7 @@ export default async function render(el, screen, { t }) {
   body.innerHTML = `
     <section class="fx-card" style="padding:20px">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="assets/ui/common/flatfish-photo.webp" alt="" width="56" height="56" style="border-radius:50%;object-fit:cover;background:var(--color-tint)">
+        <img src="assets/ui/common/flatfish-photo.webp" alt="" width="56" height="56" style="border-radius:50%;object-fit:cover;background:var(--color-tint);border:1px solid var(--color-border)">
         <div><b class="fx-h3">${ui.esc(farm?.name || t("farm_placeholder", "[제주 수산]"))}</b><p class="fx-note">${ui.esc(t("profile_sub", "서귀포 · 광어 양식"))}</p></div>
       </div>
     </section>

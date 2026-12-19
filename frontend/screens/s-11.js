@@ -17,7 +17,25 @@ const CSS = `<style>
 .fx-s11 .fx-stepper span { background: var(--color-tint); }
 .fx-s11 .fx-stepper span.on { background: var(--color-primary); }
 .fx-s11 .fx-bottom .fx-btn { border-radius: var(--radius-pill); min-height: 56px; }
-.fx-s11 .fx-bottom .fx-btn.secondary { flex: 0 0 116px; color: var(--color-text-muted); font-weight: 500; }
+.fx-s11 .fx-bottom { align-items: center; }
+.fx-s11 .fx-bottom .fx-btn.secondary { flex: 0 0 116px; }
+.fx-s11 .fx-bottom.s11-first .fx-btn.secondary { color: var(--color-text-muted); font-weight: 500; border-color: var(--color-border); }
+.fx-s11 .fx-bottom.s11-three .fx-btn[data-act="next"] { flex: 0 0 116px; }
+.fx-s11 .fx-bottom .s11-skip { flex: 1; min-height: 56px; font-size: 16px; font-weight: 700; text-decoration: none; justify-content: center; }
+.fx-s11 .s11-head { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px 0; }
+.fx-s11 .s11-head .fx-sub { font-size: 14px; }
+.fx-s11 .s11-ins { display: flex; flex-direction: column; gap: 10px; }
+.fx-s11 .s11-ins .s11-opt { min-height: 64px; padding: 12px 16px; }
+.fx-s11 .s11-ins .s11-opt[aria-checked="true"] { border-color: var(--color-primary); border-width: 1.5px; background: var(--color-tint); }
+.fx-s11 .s11-ins .s11-radio { width: 24px; height: 24px; border-color: var(--color-border-strong); }
+.fx-s11 .s11-ded .fx-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fx-s11 .s11-ded .fx-chip { min-height: 40px; font-size: 15px; font-weight: 700; color: var(--color-text-muted); }
+.fx-s11 .s11-ded .fx-chip.on { color: var(--color-bg); }
+.fx-s11 .fx-input-wrap input { min-height: 52px; }
+.fx-s11 .s11-grid { display: grid; grid-template-columns: 1.6fr 1fr auto 1fr; gap: 8px; align-items: center; }
+.fx-s11 .s11-grid .x { font-size: 18px; color: var(--color-text); padding: 0 2px; }
+.fx-s11 .s11-tank { gap: 16px; }
+.fx-s11 .fx-chips.seg .fx-chip { min-height: 44px; font-size: 15px; }
 .fx-s11 .s11-addr { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 15px; }
 .fx-s11 .s11-areas { padding: 8px; gap: 4px; }
 .fx-s11 .s11-opt { border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-bg); min-height: 64px; padding: 10px 16px; }
@@ -39,7 +57,7 @@ export default async function render(el, screen, { t }) {
   const v = {
     area: s0.seaArea || guessArea(addr),
     insurance: "", deductible: s0.deductible || 20,
-    rows: 2, cols: 4, stockedAt: "", count: "", weight: "", thermo: "없음",
+    bname: s0.buildings?.[0]?.name || t("bname_default", "1양식동"), rows: s0.buildings?.[0]?.rows || 2, cols: s0.buildings?.[0]?.cols || 4, stockedAt: "", count: "", weight: "", thermo: "없음",
   };
   const AREA_TEXT = {
     north: [t("area_north", "제주 북부 연안"), t("area_north_sub", "제주시 쪽")],
@@ -48,16 +66,23 @@ export default async function render(el, screen, { t }) {
     west: [t("area_west", "제주 서부 연안"), t("area_west_sub", "한림 · 대정 쪽")],
   };
 
+  // 시안: 1/3은 앱 이름만(뒤로가기 없음), 2/3·3/3은 뒤로가기 + '처음 설정' · 아래 줄은 이전 | 건너뛰기 | 다음
   function mk(bottom) {
-    const top = ui.topBar({ back: false, title: t("app_name", "장담"), step: `${step} / 3` }) + `<div style="padding:0 var(--space-page-x)">${ui.stepper(step, 3)}</div>`;
+    const top = (step === 1 ? ui.topBar({ back: false, title: t("app_name", "장담"), step: `${step} / 3` }) : ui.topBar({ title: t("title", "처음 설정"), step: `${step} / 3` })) +
+      `<div style="padding:0 var(--space-page-x)">${ui.stepper(step, 3)}</div>`;
     const body = ui.page(el, { top, bottom, cls: "fx-s11" });
     body.insertAdjacentHTML("beforebegin", CSS);
+    const foot = el.querySelector(".fx-bottom");
+    if (foot) foot.classList.add(step === 1 ? "s11-first" : "s11-three");
+    const prevStep = () => { if (step > 1) { step -= 1; draw(); } else ui.back(); };
     const prev = el.querySelector('[data-act="prev"]');
-    if (prev) prev.onclick = () => { if (step > 1) { step -= 1; draw(); } else ui.back(); };
+    if (prev) prev.onclick = prevStep;
+    const back = el.querySelector("[data-back]");
+    if (back) back.onclick = prevStep;
     return body;
   }
-  const footer = (nextLabel) => `${ui.btn(t("prev", "이전"), { kind: "secondary narrow", full: false, attrs: 'data-act="prev"' })}${ui.btn(nextLabel, { attrs: 'data-act="next"' })}`;
-  const skip = () => `<button class="fx-link" data-act="skip" style="align-self:center">${e(t("skip", "건너뛰기"))}</button>`;
+  const skip = () => `<button type="button" class="fx-link s11-skip" data-act="skip">${e(t("skip", "건너뛰기"))}</button>`;
+  const footer = (nextLabel, withSkip = false) => `${ui.btn(t("prev", "이전"), { kind: "secondary narrow", full: false, attrs: 'data-act="prev"' })}${withSkip ? skip() : ""}${ui.btn(nextLabel, { full: !withSkip, attrs: 'data-act="next"' })}`;
 
   function draw() {
     window.scrollTo(0, 0);
@@ -88,47 +113,60 @@ export default async function render(el, screen, { t }) {
     el.querySelector('[data-act="next"]').onclick = () => { step = 2; draw(); };
   }
 
-  // 2/3 고수온 특약 — [시안 없음] IA 기준으로 만든 임시 화면
+  // 2/3 고수온 특약 — 시안(12/19): 고르는 카드 3개(설명 한 줄) · 가입이면 자기부담금 칩 4개
   function drawInsurance() {
-    const body = mk(footer(t("next", "다음")));
-    const OPTS = [t("ins_yes", "가입"), t("ins_no", "미가입"), t("ins_unknown", "모르겠어요")];
+    const body = mk(footer(t("next", "다음"), true));
+    const OPTS = [
+      [t("ins_yes", "가입"), t("ins_yes_sub", "피해 복구비 보험 금액으로 계산해요")],
+      [t("ins_no", "미가입"), t("ins_no_sub", "재해 복구 지원 기준으로 계산해요")],
+      [t("ins_unknown", "모르겠어요"), t("ins_unknown_sub", "미가입으로 계산하고 나중에 바꿀 수 있어요")],
+    ];
+    const yes = OPTS[0][0];
     body.innerHTML = `
-      <h2 class="fx-h1" style="margin-top:8px">${e(t("ins_heading", "고수온 특약에 가입했나요?"))}</h2>
-      <p class="fx-sub">${e(t("ins_sub", "출하 판단과 신고 안내를 계산할 때 써요. 나중에 내 정보에서 바꿀 수 있어요."))}</p>
-      ${ui.card(`${ui.chips("ins", OPTS, v.insurance)}
-        ${v.insurance === OPTS[0] ? `<span class="fx-label">${e(t("deductible_label", "자기부담금"))}</span>
+      <div class="s11-head">
+        <h2 class="fx-h1">${e(t("ins_heading", "고수온 특약에 가입했나요?"))}</h2>
+        <p class="fx-sub">${e(t("ins_sub", "결정 카드와 신고 안내가 이 답에 따라 달라져요"))}</p></div>
+      <div class="s11-ins" role="radiogroup" aria-label="${e(t("ins_heading", "고수온 특약에 가입했나요?"))}">
+        ${OPTS.map(([label, sub]) => {
+          const on = v.insurance === label;
+          return `<button type="button" role="radio" aria-checked="${on}" data-ins="${e(label)}" class="fx-row s11-opt">
+            <span class="fx-row-text"><b>${e(label)}</b><small>${e(sub)}</small></span>
+            <span class="s11-radio" aria-hidden="true">${ui.icon("check", { size: 14 })}</span></button>`;
+        }).join("")}</div>
+      ${v.insurance === yes ? `<div class="fx-field s11-ded"><span class="fx-label">${e(t("deductible_label", "자기부담금"))}</span>
           ${ui.chips("ded", ["10%", "20%", "30%", "40%"], `${v.deductible}%`)}
-          <p class="fx-note">${e(t("deductible_note", "모르면 20%로 계산해요. 가입 증서에서 확인할 수 있어요."))}</p>` : ""}
-        ${v.insurance === OPTS[2] ? `<p class="fx-note">${e(t("ins_unknown_note", "모르겠어요는 미가입으로 계산해요."))}</p>` : ""}`, "tight")}
-      ${skip()}`;
-    ui.onChips(body, "ins", (x) => { v.insurance = x; drawInsurance(); });
+          <span class="fx-help">${e(t("deductible_note", "모르면 20%로 계산해요. 가입 증서에서 확인할 수 있어요."))}</span></div>` : ""}`;
+    body.querySelectorAll("[data-ins]").forEach((b) => (b.onclick = () => { v.insurance = b.dataset.ins; drawInsurance(); }));
     ui.onChips(body, "ded", (x) => { v.deductible = parseInt(x, 10); });
-    const map = { [OPTS[0]]: "가입", [OPTS[1]]: "미가입", [OPTS[2]]: "모름" };
+    const map = { [OPTS[0][0]]: "가입", [OPTS[1][0]]: "미가입", [OPTS[2][0]]: "모름" };
     const go = (save) => { if (save && v.insurance) ui.setState({ insurance: map[v.insurance], deductible: v.deductible }); step = 3; draw(); };
     el.querySelector('[data-act="next"]').onclick = () => go(true);
-    body.querySelector('[data-act="skip"]').onclick = () => go(false);
+    el.querySelector('[data-act="skip"]').onclick = () => go(false);
   }
 
-  // 3/3 수조 정보 — [시안 없음] IA 기준으로 만든 임시 화면
+  // 3/3 수조 정보 — 시안(12/19): 양식동 × 수조(이름 · 행 × 열) · 수조 한 개 마릿수 · 평균 무게 | 입식일 · 수조 온도계(있음/없음)
   function drawTanks(err = {}) {
-    const body = mk(footer(t("finish", "시작하기")));
+    const body = mk(footer(t("finish", "시작하기"), true));
+    body.classList.add("s11-tank");
     body.innerHTML = `
-      <h2 class="fx-h1" style="margin-top:8px">${e(t("tank_heading", "수조 정보를 넣어 주세요"))}</h2>
-      <p class="fx-sub">${e(t("tank_sub", "출하 판단을 계산할 때 써요. 모르는 칸은 비워 두고 나중에 넣어도 돼요."))}</p>
-      ${ui.card(`<span class="fx-label">${e(t("grid_label", "1양식동 수조 배치 (행 × 열)"))}</span>
-        <div class="fx-grid2">
-          ${ui.field({ id: "f-rows", type: "number", value: v.rows, unit: t("rows_unit", "행"), attrs: 'min="1" max="10" inputmode="numeric" aria-label="행"' })}
-          ${ui.field({ id: "f-cols", type: "number", value: v.cols, unit: t("cols_unit", "열"), attrs: 'min="1" max="10" inputmode="numeric" aria-label="열"' })}</div>
-        <p class="fx-note">${e(t("grid_note", "양식동은 나중에 수조 정보에서 더 넣을 수 있어요."))}</p>`, "tight")}
-      ${ui.field({ id: "f-date", type: "date", label: t("date_label", "입식일"), value: v.stockedAt })}
+      <div class="s11-head">
+        <h2 class="fx-h1">${e(t("tank_heading", "수조 정보를 넣어 주세요"))}</h2>
+        <p class="fx-sub">${e(t("tank_sub", "처음에는 대략만 넣어도 돼요. 나중에 수조 정보에서 바꿀 수 있어요."))}</p></div>
+      <div class="fx-field"><span class="fx-label">${e(t("grid_label", "양식동 × 수조"))}</span>
+        <div class="s11-grid">
+          <span class="fx-input-wrap"><input id="f-bname" value="${e(v.bname)}" aria-label="${e(t("bname_label", "양식동 이름"))}"></span>
+          <span class="fx-input-wrap"><input id="f-rows" type="number" value="${e(v.rows)}" min="1" max="10" inputmode="numeric" aria-label="${e(t("rows_unit", "행"))}"></span>
+          <span class="x" aria-hidden="true">×</span>
+          <span class="fx-input-wrap"><input id="f-cols" type="number" value="${e(v.cols)}" min="1" max="10" inputmode="numeric" aria-label="${e(t("cols_unit", "열"))}"></span></div></div>
+      ${ui.field({ id: "f-count", type: "number", label: t("count_label", "수조 한 개 마릿수"), value: v.count, unit: t("count_unit", "마리"), error: err.count, attrs: 'min="0" inputmode="numeric"' })}
       <div class="fx-grid2">
-        ${ui.field({ id: "f-count", type: "number", label: t("count_label", "마릿수"), value: v.count, unit: t("count_unit", "마리"), error: err.count, attrs: 'min="0" inputmode="numeric"' })}
-        ${ui.field({ id: "f-weight", type: "number", label: t("weight_label", "평균 무게"), value: v.weight, unit: t("weight_unit", "kg"), error: err.weight, attrs: 'min="0" step="0.1" inputmode="decimal"' })}</div>
-      <div class="fx-field"><span class="fx-label">${e(t("thermo_label", "수조 온도계"))} ${ui.badge(t("suggest", "제안"), "grey")}</span>
+        ${ui.field({ id: "f-weight", type: "number", label: t("weight_label", "평균 무게"), value: v.weight, unit: t("weight_unit", "g"), error: err.weight, attrs: 'min="0" step="any" inputmode="decimal"' })}
+        ${ui.field({ id: "f-date", type: "date", label: t("date_label", "입식일"), value: v.stockedAt })}</div>
+      <div class="fx-field"><span class="fx-label">${e(t("thermo_label", "수조 온도계"))}</span>
         <div class="fx-chips seg">${["있음", "없음"].map((x) => `<button type="button" class="fx-chip ${v.thermo === x ? "on" : ""}" data-thermo="${x}" aria-pressed="${v.thermo === x}">${e(t(x === "있음" ? "thermo_yes" : "thermo_no", x))}</button>`).join("")}</div>
-        <span class="fx-help">${e(t("thermo_help", "온도계가 없으면 가까운 관측소 수온을 써요"))}</span></div>
-      ${skip()}`;
+        <span class="fx-help">${e(t("thermo_help", "없으면 양식장에서 가까운 관측소 수온을 써요."))}</span></div>`;
     const read = () => {
+      v.bname = body.querySelector("#f-bname").value.trim() || v.bname;
       v.rows = Math.max(1, Math.min(10, parseInt(body.querySelector("#f-rows").value, 10) || 1));
       v.cols = Math.max(1, Math.min(10, parseInt(body.querySelector("#f-cols").value, 10) || 1));
       v.stockedAt = body.querySelector("#f-date").value;
@@ -141,7 +179,7 @@ export default async function render(el, screen, { t }) {
       const patch = { onboarded: true, seaArea: v.area, region: area.station };
       if (save) {
         const s = ui.getState();
-        const b0 = { ...(s.buildings[0] || { id: 1, name: "1양식동", cells: {} }), rows: v.rows, cols: v.cols,
+        const b0 = { ...(s.buildings[0] || { id: 1, name: "1양식동", cells: {} }), name: v.bname, rows: v.rows, cols: v.cols,
           defaults: { stockedAt: v.stockedAt, count: v.count ? Number(v.count) : null, weight: v.weight ? Number(v.weight) : null, thermo: v.thermo === "있음" } };
         patch.buildings = [b0, ...s.buildings.slice(1)];
       }
@@ -156,7 +194,7 @@ export default async function render(el, screen, { t }) {
       if (Object.keys(er).length) return drawTanks(er);
       finish(true);
     };
-    body.querySelector('[data-act="skip"]').onclick = () => finish(false);
+    el.querySelector('[data-act="skip"]').onclick = () => finish(false);
   }
 
   draw();

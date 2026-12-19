@@ -66,6 +66,15 @@ const CSS = `
 .s03-gs .fx-btn { border-radius: var(--radius-pill); }
 .s03-gs .fx-btn.secondary { border-color: var(--color-border-strong); }
 .s03 #again { border-radius: var(--radius-pill); border-color: var(--color-border-strong); }
+/* 시안(08 결정 카드): API 근거·출처는 작게 (지우지 않음) · 출하 입력은 옅은 틴트 상자 안 */
+.s03 .s03-used .s03-hint { margin-top: 8px; }
+.s03 .s03-basis { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.s03 .s03-basis .fx-note { font-size: 11px; line-height: 1.55; color: var(--color-text-muted); word-break: keep-all; margin: 0; }
+.s03 .s03-basis .fx-note b { color: var(--color-text); }
+.s03 .s03-ship { padding: 18px 18px 16px; gap: 6px; border: 1px solid var(--color-primary); background: var(--alert-pre-bg); border-radius: 18px; }
+.s03 .s03-ship > b { font-size: 15px; font-weight: 800; }
+.s03 .s03-ship > p { font-size: 12px; color: var(--color-text-muted); line-height: 1.5; word-break: keep-all; margin-bottom: 6px; }
+.s03 .s03-ship .fx-btn { border-radius: var(--radius-pill); min-height: 44px; }
 `;
 if (!document.getElementById("css-s-03")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-03">${CSS}</style>`);
 
@@ -152,11 +161,12 @@ export default async function render(el, screen, { APIS, call, t }) {
         <div class="fx-kv"><span>${ui.esc(t("later_price", "나중 가격 ([출하 예정 시기])"))}</span><span class="num">${ui.fmt(v.later)} ${ui.esc(t("won_kg", "원/kg"))}</span></div>
         <div class="fx-kv"><span>${ui.esc(t("dead_price", "죽을 때 받는 돈 ({ins})").replace("{ins}", insLabel))}</span><span>[${ui.esc(t("amount", "금액"))}] ${ui.esc(t("won_kg", "원/kg"))}</span></div>
         <p class="fx-box-note">${ui.esc(t("formula", "(나중 가격 − 지금 가격) ÷ (나중 가격 − 죽을 때 받는 돈)"))}</p>
-        <p class="s03-hint" style="margin-top:8px">${ui.esc(t("unconfirmed", "[ ] 값은 아직 확인 필요예요"))}</p>
-        ${live ? res.data.options.map((o) => `<p class="fx-note"><b>${ui.esc(o.choice)}</b> · ${ui.esc(o.basis)} ${o.needs_check ? nc : ""}</p>`).join("") + (res.data.note ? `<p class="fx-note">${ui.esc(res.data.note)}</p>` : "") : ""}`, "s03-used")}
+        <p class="s03-hint">${ui.esc(t("unconfirmed", "[ ] 값은 아직 확인 필요예요"))}</p>
+        ${live ? `<div class="s03-basis">` + res.data.options.map((o) => `<p class="fx-note"><b>${ui.esc(o.choice)}</b> · ${ui.esc(o.basis)} ${o.needs_check ? nc : ""}</p>`).join("") + (res.data.note ? `<p class="fx-note">${ui.esc(res.data.note)}</p>` : "") + `</div>` : ""}`, "s03-used")}
       <div class="fx-grid2">${ui.card(`<b>${ui.esc(t("opt_now", "지금 출하"))}</b><p>${ui.esc(t("opt_now_d", "지금 가격으로 바로 팔아요"))}</p>`, "s03-opt2")}
         ${ui.card(`<b>${ui.esc(t("opt_keep", "더 키우기"))}</b><p>${ui.esc(t("opt_keep_d", "폐사가 {r}%보다 적을 때 유리해요").replace("{r}", rateTxt))}</p>`, "s03-opt2")}</div>
-      ${ui.btn(t("ship_input", "출하 입력하기"), { attrs: 'id="ship"' })}
+      ${ui.card(`<b>${ui.esc(t("ship_box_t", "지금 출하하기로 했다면"))}</b><p>${ui.esc(t("ship_box_d", "고른 수조의 마릿수를 줄이고 출하 기록을 남겨요. 저장하면 기록 › 입식 · 출하에 남아요."))}</p>
+        ${ui.btn(t("ship_input", "출하 입력하기"), { attrs: 'id="ship"' })}`, "s03-ship")}
       ${ui.btn(t("again", "가격 다시 입력"), { kind: "secondary", attrs: 'id="again"' })}`;
     ui.bind(el);
     body.querySelector("#again").onclick = () => { v.step = 1; wizard(); };

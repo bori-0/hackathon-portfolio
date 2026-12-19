@@ -15,9 +15,9 @@ const CSS = `<style>
 .fx-a05 .fx-body.a05-form { gap: 18px; }
 .fx-a05 .fx-label { font-size: 14px; }
 .fx-a05 .fx-help { font-size: 13px; }
-.fx-a05 .fx-input-wrap input { border-radius: 14px; }
+.fx-a05 .fx-input-wrap input { border-radius: 14px; min-height: 56px; font-size: 16px; }
 .fx-a05 .fx-input-wrap input[readonly] { background: var(--color-bg); cursor: pointer; }
-.fx-a05 .a05-side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; }
+.fx-a05 .a05-side { min-height: 56px; border-radius: 14px; font-size: 14px; padding: 0 14px; border-color: var(--color-border); }
 .fx-a05 .a05-first { padding: 16px; gap: 6px; }
 .fx-a05 .a05-first b { font-size: 15px; font-weight: 700; }
 .fx-a05 .a05-first .fx-note { font-size: 13px; }

@@ -4,7 +4,8 @@
 import * as ui from "../components/ui.js";
 
 async function query(name) {
-  try { return (await navigator.permissions.query({ name })).state; } catch { return null; }
+  // 일부 브라우저(헤드리스 등)에서 query가 끝나지 않아 화면이 빈 채로 남는다 → 0.6초 넘으면 시안 기본 표시
+  try { return (await Promise.race([navigator.permissions.query({ name }), new Promise((r) => setTimeout(() => r(null), 600))]))?.state ?? null; } catch { return null; }
 }
 
 export default async function render(el, screen, { t }) {
@@ -12,8 +13,9 @@ export default async function render(el, screen, { t }) {
   // 실제 권한 상태를 읽고, 못 읽으면 시안의 기본 표시를 쓴다
   const map = { granted: "on", denied: "off", prompt: "ask" };
   const notif = typeof Notification !== "undefined" ? ({ granted: "on", denied: "off", default: "ask" })[Notification.permission] : null;
-  const mic = map[await query("microphone")] || null;
-  const cam = map[await query("camera")] || null;
+  const [micQ, camQ] = await Promise.all([query("microphone"), query("camera")]);
+  const mic = map[micQ] || null;
+  const cam = map[camQ] || null;
   const pill = (k) => ({
     on: `<span class="fx-badge">${ui.esc(t("p_on", "허용됨"))}</span>`,
     off: `<span class="fx-badge warn">${ui.esc(t("p_off", "허용 안 함"))}</span>`,

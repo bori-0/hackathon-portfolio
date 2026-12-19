@@ -20,7 +20,7 @@ export default async function render(el, screen, { t }) {
       ${ui.row({ title: t("row_oss", "오픈소스 라이선스"), attrs: 'data-doc="oss" style="min-height:48px"' })}
     </div>
     <h2 class="fx-section-title">${ui.esc(t("sec_app", "앱 정보"))}</h2>
-    <div class="fx-card flat">${ui.row({ title: t("row_version", "앱 버전"), sub: t("row_version_sub", "최신 버전이에요"), value: t("version", "1.0.0"), chev: false })}</div>`;
+    <div class="fx-card flat">${ui.row({ title: t("row_version", "앱 버전"), sub: t("row_version_sub", "최신 버전이에요"), value: t("version", "1.0.0"), chev: false }).replace('class="fx-row-value"', 'class="fx-row-value" style="font-weight:700;color:var(--color-text);font-size:15px"')}</div>`; // 시안: 버전 숫자는 굵게
   body.style.paddingTop = "8px"; // 시안: 본문 위 여백 8
   ui.bind(el);
   body.querySelectorAll("[data-contact]").forEach((b) => (b.onclick = () => ui.snackbar(t("contact_tbd", "문의 채널은 준비 중이에요 [미정]"))));

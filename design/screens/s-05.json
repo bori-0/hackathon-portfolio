@@ -1,9 +1,9 @@
 {
   "status": "design",
-  "figma": "",
+  "figma": "https://www.figma.com/design/DGkaBDbA5wwffREAt7FFDm/AX_%ED%95%B4%EC%BB%A4%ED%86%A4_%ED%8F%90%EC%82%AC%EC%97%90-%EC%9D%98%ED%95%9C-%EB%B3%B4%ED%97%98%EB%A3%8C-%EC%B2%AD%EA%B5%AC?node-id=167-900",
   "owner": "",
-  "notes": "화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다. / 피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 167:900",
-  "updated_by": "홍미경",
-  "updated_at": "2026-12-19T18:00:00+09:00",
+  "notes": "화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다. / 피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 167:900\n\n[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- 알아들은 말(text)을 보여 준다\n- [다시 말하기] → record_transcribe → record_draft (S-04와 같은 흐름)\n- [직접 입력] → 빈 기록 폼으로 S-06 (AI 없이 끝까지 저장 가능, N-02)",
+  "updated_by": "정사무엘",
+  "updated_at": "2026-12-19T20:06:08+09:00",
   "figma_nodes": "167:900"
 }

@@ -1,9 +1,9 @@
 {
   "status": "design",
-  "figma": "",
-  "notes": "피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 225:160(일), 167:1825(주), 225:253(월)",
+  "figma": "https://www.figma.com/design/DGkaBDbA5wwffREAt7FFDm/AX_%ED%95%B4%EC%BB%A4%ED%86%A4_%ED%8F%90%EC%82%AC%EC%97%90-%EC%9D%98%ED%95%9C-%EB%B3%B4%ED%97%98%EB%A3%8C-%EC%B2%AD%EA%B5%AC?node-id=246-89",
+  "notes": "피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 225:160(일), 167:1825(주), 225:253(월)\n\n[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- 현재 수온 ← status\n- 일·주·월 기록: 어민용 API 없음 (관리자용 /api/admin/water/history만 있음) — 확인 필요",
   "owner": "",
-  "figma_nodes": "225:160(일), 167:1825(주), 225:253(월)",
-  "updated_by": "홍미경",
-  "updated_at": "2026-12-19T18:00:00+09:00"
+  "updated_by": "정사무엘",
+  "updated_at": "2026-12-19T20:06:08+09:00",
+  "figma_nodes": "225:160(일), 167:1825(주), 225:253(월)"
 }

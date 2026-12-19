@@ -1,0 +1,13 @@
+{
+  "name": "wave-divider",
+  "file": "frontend/assets/ui/s-01/wave-divider.svg",
+  "screen": "s-01",
+  "label": "섹션 구분 파도",
+  "state": "default",
+  "type": "illustration",
+  "source": "fishcare-figma 1.svg",
+  "status": "ready",
+  "alt": "",
+  "note": "장식용이라 alt는 비운다. 1440×48, '오늘의 양식장'과 '최근 기록' 사이.",
+  "at": "2026-12-18T00:40:18+09:00"
+}

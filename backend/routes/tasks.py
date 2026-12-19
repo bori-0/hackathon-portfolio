@@ -14,9 +14,9 @@ GET /api/tasks — 특보 단계별 오늘 할 일과 근거, 완료 여부 (F-0
     total: int (필수)
 
 흐름 (AI 없이 표만으로 동작 → N-02)
-    1. farms 표에서 양식장의 해역을 찾는다
-    2. 그 날짜까지의 water_status 수온으로 특보 단계를 코드가 판정한다
-       (판정 규칙은 status API와 같은 judge_levels를 가져다 쓴다)
+    1. farms 표에서 양식장 주소(region)를 찾는다
+    2. 주소의 관할 관측소 수온(water_obs)으로 그 날짜의 특보 단계를 코드가 판정한다
+       (status API와 같은 backend/water.py 판정 · 센서 오류값 제외)
        그 날짜·전날 수온이 없으면 단계는 '확인 필요' (N-01)
     3. task_templates에서 그 단계의 할 일 + '공통'(질병 공통 점검)을 읽는다
     4. task_checks에서 그 날짜에 체크한 기록을 붙여 done을 정한다
@@ -25,31 +25,13 @@ from datetime import date as Date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Body, HTTPException, Response  # noqa: F401
 
+from .. import water
 from ..db import connect
-from .status import LOOKBACK_DAYS, judge_levels
 
 router = APIRouter()
 
 KST = timezone(timedelta(hours=9))
-UNKNOWN = "확인 필요"
 COMMON = "공통"  # 모든 단계에 함께 보여 주는 할 일 (질병 공통 점검)
-
-
-def level_on(c, region: str, day: Date) -> str:
-    """day 기준 특보 단계. 수온 자료가 day나 전날에 없으면 '확인 필요'."""
-    rows = c.execute(
-        """
-        SELECT DISTINCT ON (measured_date) measured_date, water_temp
-        FROM water_status
-        WHERE region = %s AND water_temp IS NOT NULL
-          AND measured_date BETWEEN %s AND %s
-        ORDER BY measured_date, status_id DESC
-        """,
-        (region, day - timedelta(days=LOOKBACK_DAYS), day),
-    ).fetchall()
-    if not rows or rows[-1]["measured_date"] < day - timedelta(days=1):
-        return UNKNOWN
-    return judge_levels([(r["measured_date"], float(r["water_temp"])) for r in rows])[-1]
 
 
 @router.get("/api/tasks")
@@ -68,7 +50,7 @@ def tasks(farm_id: str | None = None, date: str | None = None, response: Respons
         if not farm:
             raise HTTPException(404, "양식장 정보가 없어요")
 
-        level = level_on(c, farm["region"], day)
+        level = water.level_on(c, farm["region"], day)
 
         # 단계별 할 일 먼저, 공통 점검은 뒤에. 같은 날 체크를 여러 번 했으면 마지막 체크를 쓴다
         rows = c.execute(

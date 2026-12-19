@@ -18,6 +18,7 @@ import datetime as dt
 import json
 import re
 import threading
+import time
 
 import psycopg
 from psycopg.rows import dict_row
@@ -104,12 +105,120 @@ class DBNotConfigured(RuntimeError):
     pass
 
 
-def connect(autocommit: bool = True) -> psycopg.Connection:
+# ------------------------------------------------------------------ 접속 재사용 (연결 풀)
+# 클라우드 DB(Supabase 등)는 새로 접속할 때마다 TCP·TLS·인증으로 왕복이 여러 번 든다 (해외 지역이면 한 번에 1초 넘게).
+# 그래서 다 쓴 접속은 닫지 않고 모아 두었다가 다음 요청에 다시 빌려준다.
+#  - 쉬는 접속은 노트북당 최대 POOL_IDLE개 (Supabase 세션 풀러는 접속 수 제한이 있어 작게 둔다)
+#  - 한 요청이 접속 하나를 혼자 쓴다 (스레드끼리 같은 접속을 동시에 쓰지 않음)
+#  - 접속에 실패하면 FAIL_PAUSE초 동안은 다시 시도하지 않고 바로 실패 → 요청마다 6초씩 매달리지 않음
+#  - .env의 DATABASE_URL이 바뀌면 예전 접속은 버린다
+POOL_IDLE = 2
+FAIL_PAUSE = 10.0
+IDLE_CHECK = 60.0          # 이만큼 쉬던 접속은 빌려주기 전에 살아 있는지 SELECT 1로 확인
+_pool: list = []           # [(conn, dsn, 반납 시각)]
+_pool_lock = threading.Lock()
+_fail = {"at": 0.0, "dsn": None, "msg": ""}
+
+
+def _dsn() -> str:
     dsn = config.env("DATABASE_URL")
     if not dsn or any(x in dsn for x in ("계정", "비밀번호", "DB이름")):   # .env.example 자리표시자 그대로면 접속 시도도 안 함
         raise DBNotConfigured(".env에 DATABASE_URL이 없어요")
-    # prepare_threshold=None: Supabase·Neon 풀러(트랜잭션 모드)는 준비된 문장을 못 쓴다
-    return psycopg.connect(dsn, autocommit=autocommit, connect_timeout=6, row_factory=dict_row, prepare_threshold=None)
+    return dsn
+
+
+def _open(dsn: str, autocommit: bool) -> psycopg.Connection:
+    if _fail["dsn"] == dsn and time.time() - _fail["at"] < FAIL_PAUSE:
+        raise psycopg.OperationalError(f"{_fail['msg']} (방금 접속에 실패해서 {FAIL_PAUSE:.0f}초 동안 다시 시도하지 않아요)")
+    try:
+        # prepare_threshold=None: Supabase·Neon 풀러(트랜잭션 모드)는 준비된 문장을 못 쓴다
+        c = psycopg.connect(dsn, autocommit=autocommit, connect_timeout=6, row_factory=dict_row, prepare_threshold=None)
+    except Exception as e:
+        _fail.update(at=time.time(), dsn=dsn, msg=(str(e).splitlines() or [type(e).__name__])[0][:200])
+        raise
+    _fail.update(at=0.0, dsn=None, msg="")
+    return c
+
+
+def _close_quietly(c) -> None:
+    try:
+        c.close()
+    except Exception:
+        pass
+
+
+class _Lease:
+    """with connect() as c: — 풀에서 접속을 빌리고, 끝나면 돌려준다 (문제가 있던 접속은 버림)."""
+
+    def __init__(self, autocommit: bool):
+        self.autocommit = autocommit
+        self.c = None
+        self.dsn = ""
+        self.reused = False
+
+    def __enter__(self) -> psycopg.Connection:
+        self.dsn = _dsn()
+        if not self.autocommit:          # 트랜잭션용(읽기 전용 SQL 등)은 따로 열고 끝나면 닫는다
+            self.c = _open(self.dsn, False)
+            return self.c
+        while True:
+            with _pool_lock:
+                item = _pool.pop() if _pool else None
+            if item is None:
+                break
+            c, dsn, since = item
+            if dsn != self.dsn or c.closed or c.broken:
+                _close_quietly(c)
+                continue
+            if time.time() - since > IDLE_CHECK:
+                try:
+                    c.execute("SELECT 1")
+                except Exception:
+                    _close_quietly(c)
+                    continue
+            self.c, self.reused = c, True
+            return c
+        self.c = _open(self.dsn, True)
+        return self.c
+
+    def __exit__(self, et, ev, tb) -> bool:
+        c = self.c
+        if c is None:
+            return False
+        if not self.autocommit:
+            try:
+                if not c.closed:
+                    c.rollback() if et else c.commit()
+            finally:
+                _close_quietly(c)
+            return False
+        bad = c.closed or c.broken or isinstance(ev, (psycopg.OperationalError, psycopg.InterfaceError))
+        if not bad:
+            try:
+                bad = c.info.transaction_status != psycopg.pq.TransactionStatus.IDLE
+            except Exception:
+                bad = True
+        with _pool_lock:
+            keep = not bad and len(_pool) < POOL_IDLE and self.dsn == config.env("DATABASE_URL")
+            if keep:
+                _pool.append((c, self.dsn, time.time()))
+        if not keep:
+            _close_quietly(c)
+        return False
+
+
+def connect(autocommit: bool = True) -> _Lease:
+    return _Lease(autocommit)
+
+
+def pool_reset() -> None:
+    """DB 주소를 바꿨을 때 등: 모아 둔 접속을 모두 닫고 실패 기록도 지운다."""
+    with _pool_lock:
+        items = list(_pool)
+        _pool.clear()
+    for c, _, _ in items:
+        _close_quietly(c)
+    _fail.update(at=0.0, dsn=None, msg="")
 
 
 def ensure() -> None:
@@ -145,9 +254,17 @@ def mask(text: str) -> str:
 
 def q(sql: str, params=None) -> list[dict]:
     ensure()
-    with connect() as c:
-        cur = c.execute(sql, params)
-        return cur.fetchall() if cur.description else []
+    for attempt in (1, 2):
+        lease = connect()
+        try:
+            with lease as c:
+                cur = c.execute(sql, params)
+                return cur.fetchall() if cur.description else []
+        except (psycopg.OperationalError, psycopg.InterfaceError):
+            # 오래 쉬다 끊긴 접속을 빌렸던 경우만 새 접속으로 한 번 더
+            if attempt == 2 or not lease.reused:
+                raise
+    return []
 
 
 def log(member: str | None, kind: str, text: str) -> None:

@@ -206,6 +206,17 @@ setInterval(async () => {
   if (next !== LIVE.state) { LIVE.state = next; liveChip(); }
 }, 10000);
 
+// 브라우저는 같은 주소(localhost:8100)에 동시 연결을 6개까지만 연다. 탭마다 실시간 알림(SSE)이 연결 1개를 계속 쥐고 있어서
+// 편집툴 탭이 여러 개면 나머지 요청이 브라우저 안에서 줄을 서며 멈춘다 → 안 보는 탭은 SSE를 닫고, 다시 보면 연결하고 밀린 것을 받는다.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (LIVE.es) { LIVE.es.close(); LIVE.es = null; }
+  } else if (S.meta && !LIVE.es) {
+    sseConnect();
+    if (typeof poll === "function") poll();
+  }
+});
+
 (function hook() {
   const origSettings = renderSettings;
   renderSettings = async function (main) { await origSettings(main); await renderLiveCards(main); };

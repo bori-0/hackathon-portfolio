@@ -1,0 +1,12 @@
+{
+  "name": "확인 창",
+  "file_name": "Component20",
+  "variants": "[미정]",
+  "screens": "S-12",
+  "note": "회원 탈퇴(복구할 수 없다는 안내), 특보 알림 끄기 확인",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-19T00:50:42+09:00"
+}

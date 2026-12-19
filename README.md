@@ -44,6 +44,45 @@ GitHub = 코드 + 최종 저장소 · 심사용 주소 = GitHub main을 배포 (
 python -m backend.db_init           # db/schema/*.sql로 표 만들기
 ```
 
+### 제주어사전 넣기 (말로 기록 제주어 풀이)
+
+말로 기록(F-04) 초안 AI는 `jeju_words` 표(개정증보 제주어사전, 2009)에서 제주어 낱말 풀이를 찾아요 (`backend/jeju_glossary.py`).
+**공유 DB에는 이미 들어 있어요** → 팀원은 할 일 없음. 새 DB(시연용 등)를 만들었을 때만 한 명이 돌려요.
+
+```powershell
+pip install -r requirements.txt                              # pypdf · hypua2jamo (PDF 옛한글 읽기)
+python scripts/parse_jeju_dict.py "<제주어사전 PDF 경로>"    # → data/raw/jeju_words.jsonl (Git에 올리지 않음)
+python -m backend.db_init                                    # jeju_words 표 만들기
+python scripts/load_jeju_words.py --dry-run                  # 정제만 해 보고 통계 보기 (DB 안 건드림)
+python scripts/load_jeju_words.py                            # 표를 비우고 통째로 다시 넣기
+```
+
+- `load_jeju_words.py`는 **표를 비우고 다시 넣어요** → 공유 DB에 돌리기 전에 팀에 먼저 알리기. 넣는 동안·서비스 재시작 전에는 제주어 풀이 없이 동작해요 (초안은 그대로 만들어짐).
+- 서비스는 켜질 때 사전을 한 번 메모리에 읽어요 → 다시 넣은 뒤에는 서비스 백엔드를 재시작해야 새 사전이 반영돼요.
+
+### 바다 수온 받기 (특보 알림 F-01)
+
+`/api/status`는 국립해양조사원 조위관측소(제주·서귀포·성산포·모슬포·추자도) 수온을 1시간마다 받아 `water_obs`에 쌓고, 하루 최고 수온으로 특보 단계를 코드가 판정해 `water_status`에 남겨요 (`backend/water.py`).
+
+1. 공공데이터포털에서 **'국립해양조사원_조위관측소 최신 관측데이터'** 활용신청 → 인증키를 `.env`의 `OBSERVATION_API_KEY=`에 넣기 (팀 공유 키는 개인 메시지로)
+2. `python -m backend.db_init` (`water_obs` 표 만들기, 공유 DB에는 이미 있음)
+3. 서비스 백엔드를 켜면 바로 한 번 받고, 그다음 1시간마다 받아요. 손으로 받기: `python -m backend.water --days 7`
+
+- 키가 없거나 쌓인 값이 없으면 `/api/status`가 `alert_level: "확인 필요"`(X-Mock 붙음)를 돌려줘요 → 화면은 수온 대신 '확인 필요'를 보여 주기.
+- 화면 출처는 "국립해양조사원 ○○ 조위관측소"로 나가요 (공공저작물 출처표시).
+- **관리자 화면** (기관·운영진 전용, 어민은 안 봄): http://localhost:5500/admin/ — 시안 단계라 PIN 없이 열려요 (`ADMIN_PIN`을 넣으면 PIN 칸이 나타남, 어가 통계를 붙이기 전엔 꼭 켜기). 설명: `docs/admin-dashboard.md`
+
+### 시연용 가상 데이터 (관리자 통계 · 대표 계정 제주수산)
+
+발표에서 관리자 통계를 보여 주려고 **가상 어가 33곳 + 대표 계정 '제주수산'(farm_id 1)**의 기록을 만들어요. 바다 수온은 2026년 여름 **실측**이고, 어가·기록은 전부 가상이에요.
+
+1. `python -m backend.db_init` (farms에 `is_demo`·`stats_consent` 칸 추가, 공유 DB에는 이미 있음)
+2. `python -m backend.demo_seed --water` — 2026-06-22~09-27 실측 수온 받기 (`OBSERVATION_API_KEY` 필요, 몇 분 걸림)
+3. `python -m backend.demo_seed` — 가상 어가·기록 만들기 (지우고 다시 만들어서 여러 번 돌려도 같은 결과) · 지우기만: `--clear`
+
+- 가상 어가는 `farms.is_demo = true`. 관리자 통계(`/api/admin/stats?data=demo`)는 화면에 늘 '시연용 가상 데이터'를 붙여요. 실제 통계(`data=real`)는 `ADMIN_PIN`이 있어야 열려요.
+- 통계 동의(`stats_consent`) 어가만 세고, 동의 어가가 3곳 미만인 권역(시연에서는 추자도)은 숨겨요. 어가 이름·주소는 응답에 없어요.
+
 ## 실행
 
 터미널 3개 (팀 서버 컴퓨터):
@@ -98,9 +137,9 @@ cloudflared tunnel --url http://localhost:8010
 
 배포되는 것은 **GitHub main의 코드**, 데이터는 **클라우드 DB**예요.
 
-1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init`
+1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init` + 위 '제주어사전 넣기'
 2. 깃허브 탭 **'공유본 스냅샷 기록'** → 업로드 → PR → main 병합 (최신 문구·이미지가 main에 들어감)
-3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키 입력
+3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키, `OBSERVATION_API_KEY` 입력
 4. 주소를 project.json `urls.deploy`에 적으면 체크리스트가 확인해요
 
 - 무료 서버는 15분 동안 요청이 없으면 잠들고 깨는 데 1분쯤 걸려요 → 심사 직전에 한 번 열어 두기

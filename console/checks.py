@@ -56,13 +56,15 @@ def rules_preamble() -> str:
     return "\n".join(lines) + "\n\n"
 
 
-def _context() -> dict:
-    """확인에 쓸 정보를 한 번에 모은다 (15초 캐시)."""
-    with _lock:
-        if _CTX["data"] is not None and time.time() - _CTX["at"] < 15:
-            return _CTX["data"]
+FRESH = 15     # 이보다 오래되면 뒤에서 새로 모은다 (화면에는 일단 있던 값을 바로 준다)
+STALE_MAX = 180   # 이보다 오래된 값은 쓰지 않고 기다려서 새로 모은다
+_SETUP_KINDS = ("db", "git", "vscode", "team")
+
+
+def _build_context() -> dict:
+    """확인에 쓸 정보 모으기 — DB·git·GitHub·서비스를 부르므로 느릴 수 있다."""
     ctx: dict = {"env": config.read_env(), "tables": None, "routes": apitest.openapi_paths(),
-                 "branches": None, "prs": None}
+                 "branches": None, "prs": None, "setup": {}}
     try:
         rows = store.q("SELECT table_schema, table_name FROM information_schema.tables "
                        "WHERE table_schema NOT IN ('pg_catalog','information_schema','console')")
@@ -75,14 +77,73 @@ def _context() -> dict:
     except Exception:
         ctx["branches"] = None
     ctx["prs"] = gitops.prs()
+    # 초기 세팅 자동 확인(DB 접속·GitHub main·main 보호 등)도 여기서 미리 해 둔다 → 체크리스트 요청이 기다리지 않음
+    from . import setup
+    keys = set()
+    for it in config.load_spec().get("checklist", []):
+        cs = list(_as_list(it.get("check")))
+        for opt in ((it.get("choice") or {}).get("options") or []):
+            cs += list(_as_list(opt.get("check")))
+        for st in it.get("todo", []):
+            if isinstance(st, dict) and st.get("check"):
+                cs += list(_as_list(st["check"]))
+        keys |= {c for c in cs if c.partition(":")[0] in _SETUP_KINDS}
+    for key in sorted(keys):
+        kind, _, arg = key.partition(":")
+        ctx["setup"][key] = setup.probe(kind, arg.strip())
+    return ctx
+
+
+_refreshing = threading.Event()
+
+
+def _refresh_bg() -> None:
+    try:
+        ctx = _build_context()
+        with _lock:
+            _CTX.update(at=time.time(), data=ctx)
+    finally:
+        _refreshing.clear()
+
+
+def _context() -> dict:
+    """확인에 쓸 정보 (FRESH초 안이면 그대로, 오래됐으면 있던 값을 주고 뒤에서 새로 모음)."""
+    with _lock:
+        data, age = _CTX["data"], time.time() - _CTX["at"]
+    if data is not None and age < FRESH:
+        return data
+    if data is not None and age < STALE_MAX:
+        if not _refreshing.is_set():
+            _refreshing.set()
+            threading.Thread(target=_refresh_bg, name="checks-refresh", daemon=True).start()
+        return data
+    ctx = _build_context()
     with _lock:
         _CTX.update(at=time.time(), data=ctx)
     return ctx
 
 
+API_TTL = 45          # 보통 API는 45초마다 다시 불러 확인
+AI_API_TTL = 30 * 60  # AI를 부르는 API는 진짜 답을 받았으면 30분 동안 다시 부르지 않는다 (무료 한도 아끼기)
+
+
+def _ai_api_ids() -> set:
+    """AI를 부르는 API: project.json ai.endpoint + 역할이 ai인 계약."""
+    spec = config.load_spec()
+    ids = {a.get("id") for a in spec.get("api", []) if a.get("role") == "ai"}
+    ids.add((spec.get("ai") or {}).get("endpoint"))
+    return {i for i in ids if i}
+
+
+def _ttl(api_id: str, r: dict | None) -> int:
+    # mock·오류 답은 AI 비용이 들지 않으니 짧게 → 키를 넣으면 바로 '진짜'로 바뀐다
+    real = bool(r) and r.get("ok") and not r.get("mock")
+    return AI_API_TTL if real and api_id in _ai_api_ids() else API_TTL
+
+
 def _api_result(api_id: str) -> dict | None:
     hit = _API_CACHE.get(api_id)
-    if hit and time.time() - hit[0] < 45:
+    if hit and time.time() - hit[0] < _ttl(api_id, hit[1]):
         return hit[1]
     try:
         r = apitest.run(api_id, None, None)
@@ -335,7 +396,11 @@ def summarize(items_: list[dict], roles: list[dict]) -> dict:
             "skipped": skipped, "by_role": by_role, "by_stage": by_stage}
 
 
-def invalidate() -> None:
+def invalidate(all_apis: bool = False) -> None:
+    """체크리스트를 다시 모으게 한다. AI API 결과는 all_apis=True('새로 확인' 버튼)일 때만 지운다
+    (깃·선택·파일 저장 등 편집툴 곳곳에서 불려서, 매번 지우면 AI를 계속 다시 부르게 됨)."""
     with _lock:
         _CTX["data"] = None
-    _API_CACHE.clear()
+    keep = set() if all_apis else _ai_api_ids()
+    for k in [k for k in _API_CACHE if k not in keep]:
+        _API_CACHE.pop(k, None)

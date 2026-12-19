@@ -1,0 +1,12 @@
+{
+  "name": "상단 바",
+  "file_name": "TopBar",
+  "variants": "[미정]",
+  "screens": "S-02, S-03, S-05, S-06, S-08, S-09, S-10, A-04~A-08, S-12~S-15",
+  "note": "변형은 디자인 담당이 정한다 [미정]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-18T17:15:17+09:00"
+}

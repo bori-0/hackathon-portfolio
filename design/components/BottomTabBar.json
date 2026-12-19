@@ -1,0 +1,12 @@
+{
+  "name": "하단 탭 바",
+  "file_name": "BottomTabBar",
+  "variants": "탭 3개 · 선택됨 / 선택 안 됨",
+  "screens": "S-01, S-07 (탭 화면)",
+  "note": "홈 · 말하기(가운데) · 내 정보",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-18T17:15:17+09:00"
+}

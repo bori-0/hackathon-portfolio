@@ -1,0 +1,13 @@
+{
+  "name": "icon-shipment",
+  "file": "frontend/assets/ui/s-01/icon-shipment.svg",
+  "screen": "s-01",
+  "label": "바로가기 아이콘 — 출하 판단",
+  "state": "default",
+  "type": "icon",
+  "source": "fishcare-figma 1.svg",
+  "status": "ready",
+  "alt": "",
+  "note": "물고기·화살표 / 세이지 그린 원형 배경 포함 32×32. 옆에 '출하 판단' 글자가 있으므로 alt는 비운다.",
+  "at": "2026-12-18T00:40:18+09:00"
+}

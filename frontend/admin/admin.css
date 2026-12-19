@@ -1,4 +1,18 @@
 /* 관리자 화면 (기관·운영진 전용). 색·글꼴은 tokens.css 변수만 */
+/* 디자인 v2 토큰(tokens.css)에 맞춘 관리자 화면 전용 별칭 — 예전 이름을 v2 토큰으로 연결 */
+:root {
+  --color-bg-section: var(--color-tint);
+  --color-secondary-sage: var(--color-tint);
+  --color-secondary-sky: var(--temp-bar-pre);
+  --color-accent: var(--color-accent-warm);
+  --color-success-bg: var(--color-tint);      --color-success-text: var(--color-primary);
+  --color-pre-alert-bg: var(--alert-pre-bg);  --color-pre-alert-text: var(--alert-pre-fg);
+  --color-advisory-bg: var(--alert-adv-bg);   --color-advisory-text: var(--alert-adv-fg);
+  --color-danger-bg: var(--alert-adv-bg);     --color-danger-text: var(--alert-adv-fg);
+  --font-size-h1: 28px; --font-size-h2: 24px; --font-size-body-strong: 18px; --font-size-body: 16px; --font-size-caption: 14px;
+  --radius-row: var(--radius-tile);
+  --container-max: 1152px;
+}
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font); background: var(--color-bg); color: var(--color-text); font-size: var(--font-size-body); }
 .adm-bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
@@ -52,7 +66,7 @@ table.t { width: 100%; border-collapse: collapse; background: var(--color-surfac
 .lv-없음 { background: var(--color-success-bg); color: var(--color-success-text); }
 .lv-예비특보 { background: var(--color-pre-alert-bg); color: var(--color-pre-alert-text); }
 .lv-주의보 { background: var(--color-advisory-bg); color: var(--color-advisory-text); }
-.lv-경보 { background: var(--color-danger-bg); color: var(--color-danger-text); }
+.lv-경보 { background: var(--alert-warn-bg); color: var(--alert-warn-fg); }
 .src { font-size: 12px; color: var(--color-text-muted); margin-top: 8px; }
 .sec { margin: 28px 0 10px; font-size: var(--font-size-body-strong); }
 
@@ -108,7 +122,7 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .mx-lv.lv-없음 { background: var(--color-success-bg); color: var(--color-success-text); }
 .mx-lv.lv-예비특보 { background: var(--color-pre-alert-bg); color: var(--color-pre-alert-text); }
 .mx-lv.lv-주의보 { background: var(--color-advisory-bg); color: var(--color-advisory-text); }
-.mx-lv.lv-경보 { background: var(--color-danger-bg); color: var(--color-danger-text); }
+.mx-lv.lv-경보 { background: var(--alert-warn-bg); color: var(--alert-warn-fg); }
 .mx-lv.lv-확인\ 필요 { background: var(--color-mock-bg); color: var(--color-mock-text); }
 .mx-card { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .5cqw; padding: .8cqw; text-align: center;
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.2cqw; font-size: 1.2cqw; color: var(--color-text-muted);
@@ -141,7 +155,7 @@ details.tv summary { cursor: pointer; color: var(--color-text-muted); }
 .vz .lvc-없음, .sw.lvc-없음 { fill: var(--color-success-bg); background: var(--color-success-bg); }
 .vz .lvc-예비특보, .sw.lvc-예비특보 { fill: var(--color-secondary-sky); background: var(--color-secondary-sky); }
 .vz .lvc-주의보, .sw.lvc-주의보 { fill: var(--color-accent); background: var(--color-accent); }
-.vz .lvc-경보, .sw.lvc-경보 { fill: var(--color-danger-bg); background: var(--color-danger-bg); }
+.vz .lvc-경보, .sw.lvc-경보 { fill: var(--alert-warn-bg); background: var(--alert-warn-bg); }
 .vz .lvc-none, .sw.lvc-none { fill: var(--color-bg); background: var(--color-bg); stroke: var(--color-border); stroke-dasharray: 2 2; }
 .vz-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--color-text-muted); margin-top: 4px; }
 .vz-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -4px; border: 1px solid var(--color-border); }

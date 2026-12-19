@@ -59,7 +59,7 @@ export default async function render(el, screen, { APIS, call, t }) {
     const farm = ui.currentFarm();
     const state = ui.getState();
     const farms = state.farms;
-    const right = `${ui.iconBtn("search", t("search_label", "검색"), 'data-go="/s-16"')}${ui.iconBtn("tank", t("tank_label", "수조 정보"), 'data-go="/s-14"')}<button class="fx-icon-btn" id="bell" aria-label="${ui.esc(t("notif_label", "알림, 새 알림 있음"))}">${ui.icon("bell")}<span class="dot"></span></button>`;
+    const right = `${ui.iconBtn("tank", t("tank_label", "수조 정보"), 'data-go="/s-14"')}<button class="fx-icon-btn" id="bell" aria-label="${ui.esc(t("notif_label", "알림, 새 알림 있음"))}">${ui.icon("bell")}<span class="dot"></span></button>`;
     const banner = guest ? ui.stickyBanner(t("guest_banner", "게스트 모드는 예시로 표시돼요"), t("guest_signup", "가입하기"), "/a-04") : "";
     // 상단 바 + (게스트) 고정 배너를 한 덩어리로 위에 붙인다
     const top = `<div style="position:sticky;top:0;z-index:6;background:var(--color-bg)"><header class="fx-top" style="position:relative">

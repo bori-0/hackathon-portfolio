@@ -1,0 +1,12 @@
+{
+  "name": "특보 단계 바",
+  "file_name": "BarAlertStage",
+  "variants": "예비특보 · 주의보 · 경보 (활성 1개 또는 없음)",
+  "screens": "S-01",
+  "note": "가이드 5.4·2.2. 흰 알약, 테두리 --color-border, 안쪽 여백 5, 3칸 간격 4, 칸 높이 44 이상 15px. 활성 칸만 --alert-pre/adv/warn-bg·fg·line, 굵기 800, 테두리 1.5px, aria-current=\"step\". 경보는 꽉 찬 바탕 + 흰 글자. 비활성은 바탕 없음, --color-text-muted 500. API alert_level '없음'이면 활성 칸 없이 alert_none 문구.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": "홍미경",
+  "at": "2026-12-19T11:43:00+09:00"
+}

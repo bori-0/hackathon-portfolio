@@ -1,0 +1,12 @@
+{
+  "name": "히어로",
+  "file_name": "SectionHero",
+  "variants": "기본",
+  "screens": "S-01",
+  "note": "가이드 5.2·2.3. 바다 사진 배경(위아래 가장자리 어둡게 오버레이), 반경 --radius-card, 패딩 16. 라벨(온도계 + hero_label) → 제목 24/800 흰색 → WidgetTemperature(높이 150 고정) → '지역별 수온 확인 ›' 버튼(흰 바탕, 테두리 --color-border, 반경 16, 높이 44) → 캡션 example_caption(--color-on-photo-muted). 사진 ocean-header.webp는 아직 저장소에 없음.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": "홍미경",
+  "at": "2026-12-19T11:43:00+09:00"
+}

@@ -376,7 +376,10 @@
       "tab": "홈",
       "nav": false,
       "desc": "단계별 할 일 체크, 질병 공통 점검, 용존산소 입력. 특보 푸시를 누르면 이 화면으로 온다. 폐사 발생 단계에 \"처리하기 전에 사진 찍기\" 항목. 게스트는 예시만 보여 주고 누르면 가입 안내 스낵바 단계가 오르면 \"이전 단계에서 이어진 일\"을 맨 위에 올리고 어긋나는 일은 숨기며 한 줄 안내. 푸시로 열면 맨 위에 \"주의보로 바뀌었어요\" [제안, 12/19] 완료 개수, 한 번 눌러 체크·해제, 항목별 [근거]→S-17 [제안, 12/19] 평상시에는 \"특보 전 준비\" 3개와 \"특보가 없을 때 미리 해 두면 좋은 일이에요\" 안내를 보여 준다. 체크는 되고 푸시는 없다 [제안, 12/19 9차].",
-      "apis": [],
+      "apis": [
+        "tasks",
+        "task_check"
+      ],
       "feature": "shipment",
       "ia": true,
       "path": "오늘 할 일",
@@ -411,7 +414,9 @@
       "nav": true,
       "desc": "화면 열기, 할 일 체크, 폐사 기록을 말로 한다. 게스트가 시작하면 로그인 안내 모달(회원가입 / 닫기)을 띄운다. 양식동이 둘 이상이면 \"몇 번 양식동이에요?\"를 되묻는다. 마이크를 거부하면 [글자로 입력]과 설정 열기를 보여 준다 할 일 체크는 되돌리기 5초, 화면 열기는 한 줄 확인. [제안, 12/19]",
       "apis": [
-        "records"
+        "record_transcribe",
+        "record_draft",
+        "task_check"
       ],
       "feature": "voice_record",
       "ia": true,
@@ -430,8 +435,8 @@
       "nav": false,
       "desc": "알아들은 말을 보여 주고 다시 말하거나 직접 입력한다",
       "apis": [
-        "record_draft",
-        "record_save"
+        "record_transcribe",
+        "record_draft"
       ],
       "feature": "voice_record",
       "ia": true,
@@ -449,7 +454,8 @@
       "nav": false,
       "desc": "마릿수를 한 번 확인한 뒤 저장하고, 고치기는 직접 입력으로 한다. 사진 찍기·첨부, 수온(출처 표시)·용존산소(선택). 저장 뒤 폐사체 처리 전 확인 카드가 뜬다. 사진 칸 옆에 \"처리하기 전에 찍어 두세요\" 안내, 카메라를 거부하면 사진 없이 저장하거나 갤러리에서 고른다 사진은 한 기록에 최대 5장(임시값). 저장 화면에 어느 양식장인지 표시 [제안, 12/19] 같은 날 중복은 더하기/따로, 마릿수 초과 확인 [제안, 12/19] 입력은 기기에 먼저 임시 저장하고 연결이 없으면 \"저장 대기 중\"을 보여 준다(N-08) [제안, 12/19 8차].",
       "apis": [
-        "report_guide"
+        "status",
+        "record_save"
       ],
       "feature": "report",
       "ia": true,
@@ -490,7 +496,9 @@
         "F-04",
         "F-11"
       ],
-      "apis": []
+      "apis": [
+        "records"
+      ]
     },
     {
       "id": "s-09",
@@ -505,7 +513,9 @@
       "features": [
         "F-05"
       ],
-      "apis": []
+      "apis": [
+        "report_guide"
+      ]
     },
     {
       "id": "s-10",
@@ -520,7 +530,9 @@
       "features": [
         "F-05"
       ],
-      "apis": []
+      "apis": [
+        "report_guide"
+      ]
     },
     {
       "id": "a-01",
@@ -840,7 +852,9 @@
       "features": [
         "F-04"
       ],
-      "apis": []
+      "apis": [
+        "records"
+      ]
     },
     {
       "id": "s-24",
@@ -886,7 +900,9 @@
       "features": [
         "F-01"
       ],
-      "apis": []
+      "apis": [
+        "status"
+      ]
     }
   ],
   "api": [
@@ -895,7 +911,7 @@
       "method": "GET",
       "path": "/api/status",
       "role": "backend",
-      "screen": "S-01 홈",
+      "screen": "S-01 홈 · S-06 기록 확인(수온 출처) · S-26 수온",
       "desc": "해역의 현재 수온과 특보 단계 (F-01). 단계 판정은 코드가 한다",
       "query": {
         "farm_id": "1"
@@ -944,7 +960,7 @@
       "method": "GET",
       "path": "/api/tasks",
       "role": "backend",
-      "screen": "S-01 홈",
+      "screen": "S-01 홈 · S-02 오늘 할 일",
       "desc": "특보 단계별 오늘 할 일과 근거, 완료 여부 (F-02). AI 정리가 실패하면 task_templates 기본 목록",
       "query": {
         "farm_id": "1",
@@ -1018,7 +1034,7 @@
       "method": "POST",
       "path": "/api/tasks/check",
       "role": "backend",
-      "screen": "S-01 홈",
+      "screen": "S-01 홈 · S-02 오늘 할 일 · S-04 말하기(할 일 체크)",
       "desc": "할 일 완료 체크 저장 (날짜별, F-02)",
       "body": {
         "farm_id": 999,
@@ -1052,7 +1068,7 @@
       "method": "POST",
       "path": "/api/shipment/compare",
       "role": "backend",
-      "screen": "S-02 → S-03",
+      "screen": "S-01 출하 판단 입구 → S-03 출하 판단",
       "desc": "지금 출하 vs 더 키우기 손익 기준 비교 (F-03). 계산은 코드, 근거 없는 값은 needs_check=true",
       "body": {
         "farm_id": 1,
@@ -1109,7 +1125,7 @@
       "method": "POST",
       "path": "/api/records/draft",
       "role": "ai",
-      "screen": "S-05 말로 기록",
+      "screen": "S-04 말하기 → S-05 다시 말해 주세요 → S-06 기록 확인",
       "desc": "말하듯 쓴 문장 → 기록 초안 (F-04, 핵심 AI 기능). 목표 5초, 실패하면 화면이 직접 입력 칸을 보여 줌",
       "body": {
         "text": "오늘 아침 광어 30마리 폐사"
@@ -1124,11 +1140,31 @@
       ]
     },
     {
+      "id": "record_transcribe",
+      "method": "POST",
+      "path": "/api/records/transcribe",
+      "role": "ai",
+      "screen": "S-04 말하기 → S-05 다시 말해 주세요",
+      "desc": "녹음 → 받아쓴 문장 (F-04 말로 기록의 앞 단계, Groq Whisper). 키는 백엔드 .env(STT_API_KEY)에만. 빈 문자열이면 알아듣지 못한 것 → 직접 입력 칸 (N-02). 녹음·문장은 저장하지 않음",
+      "body": {
+        "audio": "",
+        "mime": "audio/webm"
+      },
+      "fields": [
+        [
+          "text",
+          "str",
+          true,
+          "받아쓴 문장. 빈 문자열이면 알아듣지 못함"
+        ]
+      ]
+    },
+    {
       "id": "record_save",
       "method": "POST",
       "path": "/api/records",
       "role": "backend",
-      "screen": "S-05 말로 기록",
+      "screen": "S-06 폐사 기록 확인 · 완료",
       "desc": "사용자가 확인·수정한 기록 저장 (모든 칸 수정 가능)",
       "body": {
         "farm_id": 999,
@@ -1158,7 +1194,7 @@
       "method": "GET",
       "path": "/api/records",
       "role": "backend",
-      "screen": "S-04 기록 목록",
+      "screen": "S-08 기록 · S-23 기록 상세",
       "desc": "날짜별 할 일·폐사 기록 목록",
       "query": {
         "farm_id": "1"
@@ -1207,7 +1243,7 @@
       "method": "GET",
       "path": "/api/report-guide",
       "role": "backend",
-      "screen": "S-06 신고 안내",
+      "screen": "S-09 · S-10 신고 안내",
       "desc": "신고처별 남은 기한과 서류 (F-05). 기한 계산은 코드, 근거 미확인 규칙은 needs_check=true",
       "query": {
         "farm_id": "1",

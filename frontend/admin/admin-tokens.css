@@ -1,0 +1,50 @@
+/* 관리자 화면 전용 토큰 — 장담 디자인 시스템 v1.0 (design/jangdam_design_system.md 2~4장 값 그대로)
+   tokens.css는 아직 장담 v1.0 반영 전이라(문서 10장) 관리자 화면에서만 같은 이름을 덮어써요.
+   디자인 담당이 tokens.css에 반영하면 이 파일은 지워도 돼요. 화면 규칙(admin.css)에는 #색을 쓰지 않아요. */
+:root {
+  /* 브랜드 · 중립 (2장) */
+  --jd-primary: #1F6E8C;
+  --jd-primary-strong: #175A74;
+  --jd-primary-soft: #E6F1F5;
+  --jd-text: #1A2B36;
+  --jd-text-2: #5B6B75;
+  --jd-text-3: #8D9AA2;
+  --jd-subtle: #F4F7F9;
+  --jd-border: #E1E8EC;
+  --jd-white: #FFFFFF;
+
+  /* 특보 단계 (2장). 문서에 없는 예비특보·경보의 연한 배경은 단계 색을 흰색과 섞어 만듦 (새 색을 지어내지 않음) */
+  --jd-pre: #C98A12;
+  --jd-caution: #D9543F;
+  --jd-caution-bg: #FCEBE7;
+  --jd-warning: #B83227;
+  --jd-pre-bg: color-mix(in srgb, var(--jd-pre) 12%, var(--jd-white));
+  --jd-warning-bg: color-mix(in srgb, var(--jd-warning) 10%, var(--jd-white));
+  /* 노티스(시안·예시 표시): 연한 노랑 바탕 + 진한 노랑 글자 (2장) */
+  --jd-notice-bg: var(--jd-pre-bg);
+  --jd-notice-fg: color-mix(in srgb, var(--jd-pre) 65%, var(--jd-text));
+
+  /* 모서리 · 깊이 (4장): 카드는 테두리로만 구분, 그림자는 떠 있는 것(드롭다운·툴팁)만 */
+  --jd-r-sm: 8px; --jd-r-md: 12px; --jd-r-lg: 16px; --jd-r-xl: 20px;
+  --jd-shadow-pop: 0 4px 12px color-mix(in srgb, var(--jd-text) 18%, transparent);
+  --jd-touch: 44px;
+
+  /* 기존 토큰 이름 → 장담 값 (관리자 화면 안에서만) */
+  --color-primary: var(--jd-primary);
+  --color-text: var(--jd-text);
+  --color-text-muted: var(--jd-text-2);
+  --color-border: var(--jd-border);
+  --color-line: var(--jd-border);
+  --color-tint: var(--jd-primary-soft);
+  --color-bg: var(--jd-white);
+  --color-surface: var(--jd-white);
+  --color-accent-warm: var(--jd-caution);
+  --color-mock-bg: var(--jd-notice-bg);
+  --color-mock-text: var(--jd-notice-fg);
+  --alert-pre-bg: var(--jd-pre-bg);       --alert-pre-fg: var(--jd-pre);         --alert-pre-line: var(--jd-pre);
+  --alert-adv-bg: var(--jd-caution-bg);   --alert-adv-fg: var(--jd-caution);     --alert-adv-line: var(--jd-caution);
+  --alert-warn-bg: var(--jd-warning-bg);  --alert-warn-fg: var(--jd-warning);    --alert-warn-line: var(--jd-warning);
+  --radius-card: var(--jd-r-lg);
+  --radius-tile: var(--jd-r-md);
+  --touch-min: var(--jd-touch);
+}

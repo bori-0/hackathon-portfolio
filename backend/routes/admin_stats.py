@@ -59,7 +59,7 @@ def _bin(t: float, table) -> int | None:
 def compute(demo: bool) -> dict:
     p0, p1 = PERIOD
     with connect() as c:
-        farms = c.execute("select farm_id, region, stats_consent from farms where is_demo = %s", (demo,)).fetchall()
+        farms = c.execute("select farm_id, region, stats_consent from farms where is_demo = %s and not is_test", (demo,)).fetchall()
         region_of = {f["farm_id"]: water.STATIONS[water.station_for(f["region"])] for f in farms}
         ids = [f["farm_id"] for f in farms if f["stats_consent"]]
         per_region = defaultdict(int)

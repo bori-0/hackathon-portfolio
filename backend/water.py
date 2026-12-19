@@ -221,7 +221,7 @@ def all_stations() -> list[dict]:
     """관리자용: 관측소 전체의 최근 수온·단계 (관할 어가 수 포함)."""
     out = []
     with connect() as c:
-        farms = c.execute("select region from farms").fetchall()
+        farms = c.execute("select region from farms where not is_test").fetchall()
         for code, name in STATIONS.items():
             last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and " + VALID_SQL + " "
                              "order by observed_at desc limit 1", (code,)).fetchone()

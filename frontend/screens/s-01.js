@@ -18,7 +18,7 @@ export default async function render(el, screen, { APIS, call, t }) {
   const slow = setTimeout(() => { if (!done) showSlow(); }, 6000);
   let done = false;
   const [status, tasks] = await Promise.all([
-    call(APIS.status, { query: { farm_id: String(st.farmId) } }).catch(() => null),
+    call(APIS.status, { query: { farm_id: String(st.farmId), ...(ui.demoDate() ? { date: ui.demoDate() } : {}) } }).catch(() => null),
     call(APIS.tasks, { query: { farm_id: String(st.farmId), date: ui.today() } }).catch(() => null),
   ]);
   done = true; clearTimeout(slow);
@@ -81,7 +81,7 @@ export default async function render(el, screen, { APIS, call, t }) {
       ? t("temp_remaining", "{level} 기준 {threshold}°C까지 {gap}°C 남았어요").replace("{level}", next[0]).replace("{threshold}", next[1]).replace("{gap}", (next[1] - temp).toFixed(1))
       : t("temp_over", "주의보 기준 28°C를 넘었어요");
     const checked = live && s.checked_at ? new Date(s.checked_at) : null;
-    const stale = checked && Date.now() - checked.getTime() > 3 * 3600e3;
+    const stale = checked && !ui.demoDate() && Date.now() - checked.getTime() > 3 * 3600e3;
     parts.push(`<section class="fx-hero" role="group" aria-label="${ui.esc(`${s.region} ${temp}°C`)}">
       <div class="label">${ui.icon("thermo", { size: 18 })}${ui.esc(t("hero_label", "내 위치 해수 온도"))}</div>
       <h1 class="title">${ui.esc(t("hero_title_1", "오늘 바다 수온은"))}<br>${ui.esc(t("hero_title_2", "어떨까요?"))}</h1>

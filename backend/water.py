@@ -233,6 +233,39 @@ def current(farm_id: str | int | None) -> dict | None:
     }
 
 
+def current_on(farm_id: str | int | None, day: dt.date) -> dict | None:
+    """그 날짜 기준 /api/status 값 (지난여름 시연 재현용). 그날 값이 없으면 None."""
+    with connect() as c:
+        farm = None
+        if farm_id not in (None, ""):
+            try:
+                farm = c.execute("select region from farms where farm_id = %s", (int(farm_id),)).fetchone()
+            except ValueError:
+                farm = None
+        code = station_for(farm and farm["region"])
+        last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and " + VALID_SQL + " "
+                         "and (observed_at at time zone 'Asia/Seoul')::date = %s order by water_temp desc limit 1",
+                         (code, day)).fetchone()
+        if not last:
+            return None
+        rows = c.execute(
+            "select (observed_at at time zone 'Asia/Seoul')::date d, max(water_temp) t from water_obs "
+            "where station_code = %s and " + VALID_SQL + " "
+            "and (observed_at at time zone 'Asia/Seoul')::date between %s and %s group by 1 order by 1",
+            (code, day - dt.timedelta(days=30), day)).fetchall()
+        judged = judge_days([(r["d"], float(r["t"])) for r in rows])
+    name = STATIONS[code]
+    since = level_since(judged)
+    return {
+        "region": f"{name} 연안",
+        "water_temp": float(last["water_temp"]),
+        "alert_level": judged[-1][2] if judged else LEVEL_NONE,
+        "alert_since": since.isoformat() if since else None,
+        "source": SOURCE.format(name=name) + f" ({day.isoformat()} 하루 최고 바다 수온, 특보 단계는 앱이 계산)",
+        "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
+    }
+
+
 def all_stations() -> list[dict]:
     """관리자용: 관측소 전체의 최근 수온·단계 (관할 어가 수 포함)."""
     out = []

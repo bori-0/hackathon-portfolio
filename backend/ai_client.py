@@ -70,10 +70,10 @@ def _post(url: str, headers: dict, body: dict, timeout: int = 60) -> dict:
         raise RuntimeError(f"AI 서버 오류 {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
 
 
-def chat(message: str, history: list | None = None, **values) -> tuple[str, bool]:
-    """(답, mock 여부)."""
+def chat(message: str, history: list | None = None, prompt: str = "system.md", **values) -> tuple[str, bool]:
+    """(답, mock 여부). prompt: ai/prompts/ 안의 프롬프트 파일 (양식 초안은 form_draft.md)."""
     key = os.environ.get("AI_API_KEY", "")
-    system = load_prompt("system.md", **values)
+    system = load_prompt(prompt, **values)
     if not key:
         return f"(mock) '{message[:40]}'에 대한 예시 답이에요. .env에 AI_API_KEY를 넣으면 진짜 답이 와요.", True
     _check_limit()

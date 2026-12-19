@@ -144,6 +144,8 @@ export default async function render(el, screen, { APIS, call, t }) {
   /* ---------- 말 처리 ---------- */
   async function handle(text) {
     if (/출하/.test(text) && /(계산|판단)/.test(text)) return ui.go("/s-03");
+    // 서류·양식 이야기면 양식 화면(S-18)에서 AI가 11종 중 맞는 양식을 골라 칸을 채운다 (form_draft)
+    if (/(일지|대장|서류|신고서|의뢰서|현황판|결과서|통지서|양식)/.test(text)) return ui.go("/s-18", { voice: text });
     if (isQuestion(text)) return answer(text);
     let draft = null;
     try {

@@ -66,6 +66,17 @@ python scripts/load_jeju_words.py                            # 표를 비우고 
 - `load_jeju_words.py`는 **표를 비우고 다시 넣어요** → 공유 DB에 돌리기 전에 팀에 먼저 알리기. 넣는 동안·서비스 재시작 전에는 제주어 풀이 없이 동작해요 (초안은 그대로 만들어짐).
 - 서비스는 켜질 때 사전을 한 번 메모리에 읽어요 → 다시 넣은 뒤에는 서비스 백엔드를 재시작해야 새 사전이 반영돼요.
 
+### 양식 AI 평가 (기록물 양식 11종 · S-18)
+
+말로 한 문장 → 맞는 양식 고르기·칸 채우기(`POST /api/forms/draft`)를 평가 세트 `ai/evals_forms.json`으로 검사해요.
+프롬프트 `ai/prompts/form_draft.md`나 칸 정의 `backend/forms_spec.py`를 바꾸면 다시 돌려요. 편집툴 AI 탭의 평가는 기록 초안(record_draft)만 돌려요.
+
+```powershell
+python scripts/eval_forms.py                                 # .env의 AI 키로 진짜 AI를 불러요 (약 5분)
+```
+
+- 무료 AI(Groq)는 분당 토큰 한도가 있어 문장 사이를 22초 쉬어요(`EVAL_GAP_SEC`로 바꿈). 한도에 걸리면 `HTTP 502`로 실패해요.
+
 ### 바다 수온 받기 (특보 알림 F-01)
 
 `/api/status`는 국립해양조사원 조위관측소(제주·서귀포·성산포·모슬포·추자도) 수온을 1시간마다 받아 `water_obs`에 쌓고, 하루 최고 수온으로 특보 단계를 코드가 판정해 `water_status`에 남겨요 (`backend/water.py`).

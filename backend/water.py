@@ -54,6 +54,9 @@ STATION_POS = {
 # 특보 기준 (CLAUDE.md 0장): 예비특보 25℃, 주의보 28℃, 경보 28℃ 3일 이상
 PRE_ALERT, WATCH = 25.0, 28.0
 WARNING_DAYS = 3
+# 해제: 주의보는 기준(28℃)보다 낮은 수온이 5일 이상 이어지면 해제 (기획서 5-2, 2026 고수온·적조 종합대책 참고4)
+# 그 전에는 하루 수온이 내려가도 주의보로 둔다. 경보의 해제 기준은 자료에 없어 3일 연속이 끊기면 주의보로 본다
+RELEASE_DAYS = 5
 LEVEL_NONE = "없음"
 
 COLLECT_EVERY_SEC = int(os.environ.get("WATER_COLLECT_MIN", "60")) * 60
@@ -82,12 +85,25 @@ def day_level(temp: float | None, streak_ge_watch: int) -> str:
 
 
 def judge_days(daily: list[tuple[dt.date, float]]) -> list[tuple[dt.date, float, str]]:
-    """날짜순 (날짜, 하루 최고 수온) → (날짜, 수온, 단계). 날짜가 비면 연속이 끊긴 것으로 본다."""
+    """날짜순 (날짜, 하루 최고 수온) → (날짜, 수온, 단계). 날짜가 비면 연속이 끊긴 것으로 본다.
+    주의보·경보가 한 번 나면 28℃ 아래가 RELEASE_DAYS일 이어질 때까지 '주의보'로 둔다 (해제 기준)."""
     out, streak, prev = [], 0, None
+    watch_on, below = False, 0  # 주의보·경보가 이어지는 중인지, 그 뒤 28℃ 아래가 며칠째인지
     for d, t in sorted(daily):
         contiguous = prev is not None and (d - prev).days == 1
+        if not contiguous:
+            watch_on, below = False, 0
         streak = (streak + 1 if contiguous else 1) if t >= WATCH else 0
-        out.append((d, t, day_level(t, streak)))
+        level = day_level(t, streak)
+        if t >= WATCH:
+            watch_on, below = True, 0
+        elif watch_on:
+            below += 1
+            if below < RELEASE_DAYS:
+                level = "주의보"
+            else:
+                watch_on = False
+        out.append((d, t, level))
         prev = d
     return out
 
@@ -213,6 +229,39 @@ def current(farm_id: str | int | None) -> dict | None:
         "alert_level": judged[-1][2] if judged else LEVEL_NONE,
         "alert_since": since.isoformat() if since else None,
         "source": SOURCE.format(name=name) + " (바다 수온, 특보 단계는 하루 최고 수온으로 앱이 계산)",
+        "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
+    }
+
+
+def current_on(farm_id: str | int | None, day: dt.date) -> dict | None:
+    """그 날짜 기준 /api/status 값 (지난여름 시연 재현용). 그날 값이 없으면 None."""
+    with connect() as c:
+        farm = None
+        if farm_id not in (None, ""):
+            try:
+                farm = c.execute("select region from farms where farm_id = %s", (int(farm_id),)).fetchone()
+            except ValueError:
+                farm = None
+        code = station_for(farm and farm["region"])
+        last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and " + VALID_SQL + " "
+                         "and (observed_at at time zone 'Asia/Seoul')::date = %s order by water_temp desc limit 1",
+                         (code, day)).fetchone()
+        if not last:
+            return None
+        rows = c.execute(
+            "select (observed_at at time zone 'Asia/Seoul')::date d, max(water_temp) t from water_obs "
+            "where station_code = %s and " + VALID_SQL + " "
+            "and (observed_at at time zone 'Asia/Seoul')::date between %s and %s group by 1 order by 1",
+            (code, day - dt.timedelta(days=30), day)).fetchall()
+        judged = judge_days([(r["d"], float(r["t"])) for r in rows])
+    name = STATIONS[code]
+    since = level_since(judged)
+    return {
+        "region": f"{name} 연안",
+        "water_temp": float(last["water_temp"]),
+        "alert_level": judged[-1][2] if judged else LEVEL_NONE,
+        "alert_since": since.isoformat() if since else None,
+        "source": SOURCE.format(name=name) + f" ({day.isoformat()} 하루 최고 바다 수온, 특보 단계는 앱이 계산)",
         "checked_at": last["observed_at"].astimezone(KST).isoformat(timespec="minutes"),
     }
 

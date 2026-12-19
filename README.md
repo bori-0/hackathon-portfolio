@@ -41,8 +41,14 @@ GitHub = 코드 + 최종 저장소 · 심사용 주소 = GitHub main을 배포 (
 > 그 노트북 IP로 접속해요. 같은 와이파이에서 서로 안 보이면(기기 격리) Tailscale 같은 사설망을 써요.
 
 ```powershell
-python -m backend.db_init           # db/schema/*.sql로 표 만들기
+python -m backend.db_init               # 1) db/schema/*.sql로 표 만들기
+python scripts/seed_task_templates.py   # 2) 할 일 체크 기본 목록 (F-02, 고수온 양식장 관리요령 2025)
+python scripts/seed_report_rules.py     # 3) 신고 안내 규칙 (F-05, 근거 조문은 docs/refs/)
 ```
+
+- **이 순서대로** 돌려요. 2·3이 빠지면 할 일 체크 API(task_check)는 404, 신고 안내 API는 503 '신고 안내 규칙이 아직 없어요'가 나와요.
+- 2·3은 여러 번 돌려도 같은 결과예요 (같은 번호는 덮어쓰고, 목록에서 빠진 번호만 지움).
+- **공유 DB에는 이미 들어 있어요** → 새 DB(시연용·Docker 등)를 만들었을 때만 한 명이 돌려요. 자동 검사(GitHub Actions)도 같은 순서로 돌려요.
 
 ### 제주어사전 넣기 (말로 기록 제주어 풀이)
 
@@ -77,6 +83,7 @@ python scripts/load_jeju_words.py                            # 표를 비우고 
 발표에서 관리자 통계를 보여 주려고 **가상 어가 33곳 + 대표 계정 '제주수산'(farm_id 1)**의 기록을 만들어요. 바다 수온은 2026년 여름 **실측**이고, 어가·기록은 전부 가상이에요.
 
 1. `python -m backend.db_init` (farms에 `is_demo`·`stats_consent` 칸 추가, 공유 DB에는 이미 있음)
+   · 새 DB라면 위 '처음 한 번'의 시드 3줄을 먼저 (가상 할 일 체크가 `task_templates`를 읽어요)
 2. `python -m backend.demo_seed --water` — 2026-06-22~09-27 실측 수온 받기 (`OBSERVATION_API_KEY` 필요, 몇 분 걸림)
 3. `python -m backend.demo_seed` — 가상 어가·기록 만들기 (지우고 다시 만들어서 여러 번 돌려도 같은 결과) · 지우기만: `--clear`
 
@@ -137,7 +144,7 @@ cloudflared tunnel --url http://localhost:8010
 
 배포되는 것은 **GitHub main의 코드**, 데이터는 **클라우드 DB**예요.
 
-1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `DATABASE_URL=<시연용> python -m backend.db_init` + 위 '제주어사전 넣기'
+1. 시연용 DB를 따로 만들기 (Supabase 프로젝트 하나 더 → 테스트 데이터가 심사 화면에 안 섞임) → `.env`의 `DATABASE_URL`을 시연용으로 바꾸고 위 '처음 한 번'의 표 만들기·시드 3줄 + '제주어사전 넣기'
 2. 깃허브 탭 **'공유본 스냅샷 기록'** → 업로드 → PR → main 병합 (최신 문구·이미지가 main에 들어감)
 3. Render(render.com) → New → Blueprint → 이 저장소 → `render.yaml`대로 생성 → 환경변수 `DATABASE_URL`(시연용), AI 키, `OBSERVATION_API_KEY` 입력
 4. 주소를 project.json `urls.deploy`에 적으면 체크리스트가 확인해요

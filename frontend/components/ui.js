@@ -137,11 +137,11 @@ export const iconBtn = (name, label, attrs = "") => `<button class="fx-icon-btn"
 // 하단 탭 바 — 홈 · 마이크(가운데 돌출) · 내 정보
 export function tabBar(active) {
   const item = (key, route, ic, label) =>
-    `<a href="#${route}" class="fx-tab-item ${active === key ? "on" : ""}" ${active === key ? 'aria-current="page"' : ""}>${icon(ic, { size: 26 })}<span>${label}</span></a>`;
+    `<a href="#${route}" class="fx-tab-item ${active === key ? "on" : ""}" ${active === key ? 'aria-current="page"' : ""}>${icon(ic, { size: 26 })}<span class="sr">${label}</span></a>`; // 시안: 홈은 아이콘만
   return `<nav class="fx-tabbar" aria-label="하단 메뉴">
     ${item("home", "/", "home", "홈")}
     <a href="#/s-04" class="fx-tab-mic ${active === "speak" ? "on" : ""}" aria-label="말하기"><span class="fx-mic">${icon("mic", { size: 26 })}</span><span>마이크</span></a>
-    ${item("me", "/s-07", "user", "내 정보")}
+    <a href="#/s-07" class="fx-tab-item fx-tab-me ${active === "me" ? "on" : ""}" ${active === "me" ? 'aria-current="page"' : ""} aria-label="내 정보"><img class="fx-avatar" src="assets/ui/common/flatfish-photo.webp" alt="" width="56" height="56"></a>
   </nav>`;
 }
 

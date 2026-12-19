@@ -44,6 +44,7 @@ GitHub = 코드 + 최종 저장소 · 심사용 주소 = GitHub main을 배포 (
 python -m backend.db_init               # 1) db/schema/*.sql로 표 만들기
 python scripts/seed_task_templates.py   # 2) 할 일 체크 기본 목록 (F-02, 고수온 양식장 관리요령 2025)
 python scripts/seed_report_rules.py     # 3) 신고 안내 규칙 (F-05, 근거 조문은 docs/refs/)
+python scripts/seed_shipment_refs.py    # 4) 출하 결정 기준값·제주 넙치 위판가 (F-03, 출처는 표 안 source 칸)
 ```
 
 - **이 순서대로** 돌려요. 2·3이 빠지면 할 일 체크 API(task_check)는 404, 신고 안내 API는 503 '신고 안내 규칙이 아직 없어요'가 나와요.

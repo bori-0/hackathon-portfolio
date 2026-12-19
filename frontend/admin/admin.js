@@ -1,7 +1,7 @@
 // 관리자 화면 IA 초안 (기관·운영진 전용). 문구·구조는 ia.json, 이 파일은 그리기만
 // 수온은 관리자 API(/api/admin/water, X-Admin-Pin)에서. 연결 안 되면 ia.json 스냅샷
 import { API_BASE } from "../api.js";
-import { renderViz, alertCalendar } from "./viz.js";
+import { renderViz, renderData, alertCalendar } from "./viz.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -29,6 +29,15 @@ async function adminGet(path) {
   }
   return res.json();
 }
+
+// 어가 기록 통계 (관리자 통계 API). 지금은 시연용 가상 어가만 (data=demo)
+let stats = null, statsErr = "";
+async function loadStats() {
+  try { stats = await adminGet("/api/admin/stats?data=demo"); statsErr = ""; }
+  catch (e) { stats = null; statsErr = e.message; }
+}
+const vizHtml = (v) => (v ? renderData(v, stats) ?? renderViz(v) : "");
+const demoBanner = () => (stats?.data === "demo" ? `<div class="demo-banner">⚠ ${esc(IA.demo_banner)} · 셈: 동의 어가 ${stats.farms.counted}곳 / 전체 ${stats.farms.total}곳</div>` : "");
 
 async function loadLive() {
   try { live = await adminGet("/api/admin/water"); liveErr = ""; }
@@ -152,6 +161,7 @@ const need = (n) => (n ? `<div class="need">필요: ${esc(n)}</div>` : "");
 function kpiValue(k) {
   const rows = stationRows();
   if (k.live === "alert_count") return `${rows.filter((r) => !["없음", "확인 필요"].includes(r.level)).length} / ${rows.length}`;
+  if (k.live === "consent") return stats ? `${stats.consent["동의"]} / ${stats.farms.total}` : null;
   if (k.live === "max_temp") {
     const t = rows.filter((r) => r.temp != null).sort((a, b) => b.temp - a.temp)[0];
     return t ? `${t.temp.toFixed(1)}℃` : null;
@@ -171,7 +181,8 @@ function attention() {
 function overview(s) {
   const kpis = s.kpis.map((k) => {
     const v = kpiValue(k);
-    const note = k.live === "max_temp" && v ? stationRows().filter((r) => r.temp != null).sort((a, b) => b.temp - a.temp)[0].name : k.note;
+    const note = k.live === "max_temp" && v ? stationRows().filter((r) => r.temp != null).sort((a, b) => b.temp - a.temp)[0].name
+      : k.live === "consent" && v ? "시연용 가상 어가 (동의 / 전체)" : k.note;
     return `<div class="card kpi"><div class="lb">${esc(k.label)}</div>
       <div class="v ${v == null ? "empty" : ""}">${v == null ? "연결 전" : esc(v)}</div>${badge(k.status)}<div class="nt">${esc(note)}</div></div>`;
   }).join("");
@@ -205,15 +216,15 @@ function water(s) {
 
 function metrics(s) {
   const cards = s.metrics.map((m) => `<div class="card metric${["multiples", "heat"].includes(m.viz?.type) ? " wide" : ""}"><h3>${esc(m.label)}</h3>${badge(m.status)}
-    <div class="form">${esc(m.form)}</div>${m.viz ? renderViz(m.viz) : `<div class="wire">${esc(m.form)}</div>`}
+    <div class="form">${esc(m.form)}</div>${m.viz ? vizHtml(m.viz) : `<div class="wire">${esc(m.form)}</div>`}
     <div class="tb">쓰는 표: ${esc(m.tables)}</div>${need(m.need)}<div class="exps">${expOff()}</div></div>`).join("");
-  return head(s) + legend() + `<div class="grid2">${cards}</div>`;
+  return head(s) + demoBanner() + legend() + `<div class="grid2">${cards}</div>`;
 }
 
 function rules(s) {
   const cards = s.rules.map((r) => `<div class="card metric rule"><h3>${esc(r.label)}</h3>${badge(r.status)}
-    <p class="tb" style="font-size:14px">${esc(r.text)}</p>${r.viz ? renderViz(r.viz) : ""}${need(r.need)}</div>`).join("");
-  return head(s) + legend() + (s.live ? opsLive() : "") + `<div class="grid2">${cards}</div>` +
+    <p class="tb" style="font-size:14px">${esc(r.text)}</p>${vizHtml(r.viz)}${need(r.need)}</div>`).join("");
+  return head(s) + (s.rules.some((r) => r.viz?.stat) ? demoBanner() : "") + legend() + (s.live ? opsLive() : "") + `<div class="grid2">${cards}</div>` +
     `<p class="src">${esc(IA.needs_title)} — <a href="${esc(IA.doc_link)}" target="_blank" rel="noopener">${esc(IA.doc_label)}</a></p>`;
 }
 
@@ -372,5 +383,5 @@ function render() {
 }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 pinBar();
-await loadLive();
+await Promise.all([loadLive(), loadStats()]);
 render();

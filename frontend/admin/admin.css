@@ -182,3 +182,21 @@ button.exp:disabled { cursor: not-allowed; border-color: var(--color-border); co
 .filters { align-items: center; flex-wrap: wrap; }
 .metric .filters { margin: 10px 0 0; }
 .metric .filters select { min-width: 0; font-size: 13px; padding: 4px 8px; }
+
+/* 값이 있는 도식 (관리자 통계 API) */
+.vz-box .demo-tag { border-style: solid; border-color: var(--color-accent); background: var(--color-mock-bg); color: var(--color-mock-text); font-weight: 700; }
+.vz .ln-real { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linejoin: round; }
+.vz .dot-real { fill: var(--color-primary); stroke: var(--color-surface); stroke-width: 2; }
+.vz .mk-out { fill: var(--color-secondary-sky); stroke: var(--color-primary); stroke-width: 1; }
+.vz-legend .sw-real { background: var(--color-primary); border-color: var(--color-primary); }
+.vz-legend .sw-out { background: var(--color-secondary-sky); border-color: var(--color-primary); }
+.mt-fill.real { background: var(--color-primary); }
+.mt-v small { color: var(--color-text-muted); font-size: 11px; }
+.mt-row { grid-template-columns: 150px 1fr 90px; }
+.vz-hidden { display: grid; place-items: center; height: 150px; margin-top: 4px; border: 1px dashed var(--color-border); border-radius: var(--radius-row);
+  background: repeating-linear-gradient(135deg, var(--color-surface) 0 6px, var(--color-bg-section) 6px 8px); color: var(--color-text-muted); font-size: 12px; text-align: center; padding: 6px; }
+.demo-banner { margin: -8px 0 16px; padding: 10px 14px; border-radius: var(--radius-row); background: var(--color-mock-bg); color: var(--color-mock-text); font-size: 13px; }
+
+.vz-box:has(.demo-tag) { padding-top: 30px; }
+.vz .nn { fill: var(--color-text-muted); font-size: 10px; }
+.mt-row { grid-template-columns: minmax(70px, max-content) 1fr max-content; }

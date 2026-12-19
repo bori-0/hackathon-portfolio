@@ -72,6 +72,17 @@ python scripts/load_jeju_words.py                            # 표를 비우고 
 - 화면 출처는 "국립해양조사원 ○○ 조위관측소"로 나가요 (공공저작물 출처표시).
 - **관리자 화면** (기관·운영진 전용, 어민은 안 봄): http://localhost:5500/admin/ — 시안 단계라 PIN 없이 열려요 (`ADMIN_PIN`을 넣으면 PIN 칸이 나타남, 어가 통계를 붙이기 전엔 꼭 켜기). 설명: `docs/admin-dashboard.md`
 
+### 시연용 가상 데이터 (관리자 통계 · 대표 계정 제주수산)
+
+발표에서 관리자 통계를 보여 주려고 **가상 어가 33곳 + 대표 계정 '제주수산'(farm_id 1)**의 기록을 만들어요. 바다 수온은 2026년 여름 **실측**이고, 어가·기록은 전부 가상이에요.
+
+1. `python -m backend.db_init` (farms에 `is_demo`·`stats_consent` 칸 추가, 공유 DB에는 이미 있음)
+2. `python -m backend.demo_seed --water` — 2026-06-22~09-27 실측 수온 받기 (`OBSERVATION_API_KEY` 필요, 몇 분 걸림)
+3. `python -m backend.demo_seed` — 가상 어가·기록 만들기 (지우고 다시 만들어서 여러 번 돌려도 같은 결과) · 지우기만: `--clear`
+
+- 가상 어가는 `farms.is_demo = true`. 관리자 통계(`/api/admin/stats?data=demo`)는 화면에 늘 '시연용 가상 데이터'를 붙여요. 실제 통계(`data=real`)는 `ADMIN_PIN`이 있어야 열려요.
+- 통계 동의(`stats_consent`) 어가만 세고, 동의 어가가 3곳 미만인 권역(시연에서는 추자도)은 숨겨요. 어가 이름·주소는 응답에 없어요.
+
 ## 실행
 
 터미널 3개 (팀 서버 컴퓨터):

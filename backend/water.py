@@ -58,6 +58,8 @@ LEVEL_NONE = "없음"
 
 COLLECT_EVERY_SEC = int(os.environ.get("WATER_COLLECT_MIN", "60")) * 60
 BACKFILL_DAYS = 4  # 경보(3일 연속) 판정에 필요한 날 + 하루 여유
+# 센서 오류값 거르기: 2026 여름 성산포에 0.0℃·607.1℃ 같은 값이 섞여 옴 → 판정·화면 값에서 뺌 (water_obs에는 받은 그대로 둠)
+VALID_SQL = "water_temp between 2 and 35"
 
 _lock = threading.Lock()
 _last_collect = 0.0
@@ -168,7 +170,7 @@ def collect(days: int = BACKFILL_DAYS, codes=None) -> dict:
 def _daily(c, code: str, days: int = 30) -> list[tuple[dt.date, float]]:
     rows = c.execute(
         "select (observed_at at time zone 'Asia/Seoul')::date d, max(water_temp) t from water_obs "
-        "where station_code = %s and observed_at > now() - make_interval(days => %s) and water_temp is not null "
+        "where station_code = %s and observed_at > now() - make_interval(days => %s) and " + VALID_SQL + " "
         "group by 1 order by 1", (code, days)).fetchall()
     return [(r["d"], float(r["t"])) for r in rows]
 
@@ -198,7 +200,7 @@ def current(farm_id: str | int | None) -> dict | None:
             except ValueError:
                 farm = None
         code = station_for(farm and farm["region"])
-        last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and water_temp is not null "
+        last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and " + VALID_SQL + " "
                          "order by observed_at desc limit 1", (code,)).fetchone()
         if not last:
             return None
@@ -221,7 +223,7 @@ def all_stations() -> list[dict]:
     with connect() as c:
         farms = c.execute("select region from farms").fetchall()
         for code, name in STATIONS.items():
-            last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and water_temp is not null "
+            last = c.execute("select observed_at, water_temp from water_obs where station_code = %s and " + VALID_SQL + " "
                              "order by observed_at desc limit 1", (code,)).fetchone()
             judged = judge_days(_daily(c, code))
             since = level_since(judged)
@@ -261,7 +263,7 @@ def temp_for(farm_id: int, day: dt.date) -> dict | None:
     with connect() as c:
         farm = c.execute("select region from farms where farm_id = %s", (farm_id,)).fetchone()
         code = station_for(farm and farm["region"])
-        r = c.execute("select max(water_temp) t from water_obs where station_code = %s "
+        r = c.execute("select max(water_temp) t from water_obs where station_code = %s and " + VALID_SQL + " "
                       "and (observed_at at time zone 'Asia/Seoul')::date = %s", (code, day)).fetchone()
     if not r or r["t"] is None:
         return None

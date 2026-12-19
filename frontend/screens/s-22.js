@@ -11,7 +11,7 @@ const CSS = `
 .s22 .fx-label { font-size: 13px; font-weight: 500; }
 .s22 .fx-field { gap: 6px; }
 .s22 .fx-input-wrap input, .s22 select { min-height: 48px; font-size: 16px; padding: 0 14px; }
-.s22 .s22-sel select { appearance: none; -webkit-appearance: none; padding-right: 44px; }
+.s22 .s22-sel select { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: none; }
 .s22 .s22-chev { position: absolute; right: 14px; pointer-events: none; color: var(--color-text); }
 .s22 .fx-chips.seg .fx-chip { min-height: 42px; font-size: 15px; }
 .s22 .fx-chips.seg .fx-chip.on { font-weight: 800; }

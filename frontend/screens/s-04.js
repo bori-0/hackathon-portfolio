@@ -67,6 +67,11 @@ const CSS = `
 .s04-how { padding: 16px 16px; gap: 4px; border-radius: 22px; margin-top: 8px; }
 .s04-how b { font-size: 14px; font-weight: 800; }
 .s04-how p { font-size: 13px; color: var(--color-text-muted); }
+.s04-open { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.s04-open q { font-size: 12px; color: var(--color-primary); }
+.s04-open h2 { font-size: 20px; font-weight: 800; }
+.s04-open p { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; word-break: keep-all; }
+.fx-dim .s04-open + .fx-modal-btns .fx-btn { border-radius: var(--radius-pill); }
 .s04 .fx-bottom .fx-btn { border-radius: var(--radius-pill); min-height: 54px; }
 .s04 .fx-bottom .fx-btn.secondary { border-color: var(--color-border-strong); }
 `;
@@ -146,6 +151,9 @@ export default async function render(el, screen, { APIS, call, t }) {
     if (/출하/.test(text) && /(계산|판단)/.test(text)) return ui.go("/s-03");
     // 서류·양식 이야기면 양식 화면(S-18)에서 AI가 11종 중 맞는 양식을 골라 칸을 채운다 (form_draft)
     if (/(일지|대장|서류|신고서|의뢰서|현황판|결과서|통지서|양식)/.test(text)) return ui.go("/s-18", { voice: text });
+    // 화면 열기: '신고 안내 보여 줘' → 확인 시트 뒤 신고 안내(S-09) (시안 09 · 신고 안내를 열까요?)
+    // [아니요]면 말한 내용을 버리지 않고 아래 기록 초안 흐름으로 이어간다
+    if (/신고/.test(text) && /(안내|보여|열어|알려)/.test(text) && await openReport(text)) return;
     if (isQuestion(text)) return answer(text);
     let draft = null;
     try {
@@ -157,6 +165,18 @@ export default async function render(el, screen, { APIS, call, t }) {
     if (draft.kind === "폐사") return ui.go("/s-06", { draft, raw: text, building: ui.params().building || "" });
     if (draft.kind === "할 일") return todoDone(text, draft);
     return ui.go("/s-05", { raw: text });
+  }
+
+  /* ---------- 화면 열기 확인 (아래 시트) ---------- */
+  async function openReport(text) {
+    const ok = await ui.confirmBox({
+      sheet: true,
+      extra: `<div class="s04-open"><q>${ui.esc(text)}</q><h2 id="fx-mt">${ui.esc(t("open_report_title", "신고 안내를 열까요?"))}</h2>
+        <p>${ui.esc(t("open_report_body", "최근 폐사 기록으로 신고 단계를 이어서 보여 드려요."))}</p></div>`,
+      cancel: t("open_no", "아니요"), ok: t("open_yes", "열기"),
+    });
+    if (ok) ui.go("/s-09");
+    return ok;
   }
 
   /* ---------- 할 일 체크 완료 ---------- */

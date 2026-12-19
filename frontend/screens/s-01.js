@@ -5,6 +5,15 @@ import * as ui from "../components/ui.js";
 
 const TH = { 예비특보: 25, 주의보: 28 }; // CLAUDE.md 기준 (경보 = 28℃ 3일 이상)
 const EXAMPLE = { region: "서귀포 연안", water_temp: 19.3, alert_level: "주의보" }; // 시안 예시 값
+// 시안(06 홈) 히어로: 지역은 맨 위 한 줄('지역 · 내 위치 해수 온도'), 수온 숫자 88 · 남은 온도는 굵게
+const CSS = `
+.s01 .fx-hero { padding: 18px 16px 14px; }
+.s01 .fx-hero .title { margin-bottom: 6px; }
+.s01 .fx-hero .temp { font-size: 88px; letter-spacing: -3px; margin-top: 4px; }
+.s01 .fx-hero .temp sup { font-size: 30px; top: 8px; margin-left: 6px; }
+.s01 .fx-hero .gap b { font-weight: 800; }
+`;
+if (!document.getElementById("css-s-01")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-01">${CSS}</style>`);
 
 export default async function render(el, screen, { APIS, call, t }) {
   const st = ui.getState();
@@ -57,7 +66,7 @@ export default async function render(el, screen, { APIS, call, t }) {
       <button class="fx-farm" id="farmBtn" aria-expanded="${menuOpen}" aria-haspopup="listbox">${ui.esc(farm.name)} ${ui.icon(menuOpen ? "chevU" : "chevD", { size: 18 })}</button>
       <span style="flex:1"></span><div class="fx-top-right">${right}</div>
       ${menuOpen ? farmMenu(farms, farm, t) : ""}</header>${banner.replace('class="fx-sticky"', 'class="fx-sticky" style="position:static;margin:0 var(--space-page-x);min-height:40px;padding:0 16px"').replace('class="fx-link"', 'class="fx-link" style="text-decoration:none;font-weight:700"')}</div>`; // 시안: 게스트 배너는 카드 폭(좌우 16) · 높이 40 · '가입하기' 밑줄 없음
-    const body = ui.page(el, { top, tab: "home" });
+    const body = ui.page(el, { top, tab: "home", cls: "s01" });
 
     const parts = [];
     // 신고 기한 카드 — 폐사 기록이 있을 때만
@@ -77,17 +86,18 @@ export default async function render(el, screen, { APIS, call, t }) {
     const level = s.alert_level;
     // 예시 값(19.3°C · 주의보)은 시안 문구대로 '주의보 기준 28°C까지'를 보여 준다
     const next = !live ? ["주의보", TH.주의보] : temp < TH.예비특보 ? ["예비특보", TH.예비특보] : temp < TH.주의보 ? ["주의보", TH.주의보] : null;
-    const gapText = next
-      ? t("temp_remaining", "{level} 기준 {threshold}°C까지 {gap}°C 남았어요").replace("{level}", next[0]).replace("{threshold}", next[1]).replace("{gap}", (next[1] - temp).toFixed(1))
-      : t("temp_over", "주의보 기준 28°C를 넘었어요");
+    // 남은 온도(예: 8.7°C)만 굵게 — 문구는 copy 그대로, {gap} 자리만 <b>로 감싼다
+    const gapHtml = next
+      ? ui.esc(t("temp_remaining", "{level} 기준 {threshold}°C까지 {gap}°C 남았어요").replace("{level}", next[0]).replace("{threshold}", next[1]))
+        .replace(/\{gap\}(°C)?/, (m, u) => `<b>${(next[1] - temp).toFixed(1)}${u || ""}</b>`)
+      : ui.esc(t("temp_over", "주의보 기준 28°C를 넘었어요"));
     const checked = live && s.checked_at ? new Date(s.checked_at) : null;
     const stale = checked && !ui.demoDate() && Date.now() - checked.getTime() > 3 * 3600e3;
     parts.push(`<section class="fx-hero" role="group" aria-label="${ui.esc(`${s.region} ${temp}°C`)}">
-      <div class="label">${ui.icon("thermo", { size: 18 })}${ui.esc(t("hero_label", "내 위치 해수 온도"))}</div>
+      <div class="label">${ui.icon("thermo", { size: 18 })}${ui.esc(s.region)} · ${ui.esc(t("hero_label", "내 위치 해수 온도"))}</div>
       <h1 class="title">${ui.esc(t("hero_title_1", "오늘 바다 수온은"))}<br>${ui.esc(t("hero_title_2", "어떨까요?"))}</h1>
-      <span class="loc">${ui.icon("nav", { size: 16 })}${ui.esc(s.region)} · ${ui.esc(t("my_location", "내 위치"))}</span>
       <div class="temp">${temp.toFixed(1)}<sup>°C</sup></div>
-      <p class="gap">${ui.esc(gapText)}</p>
+      <p class="gap">${gapHtml}</p>
       ${stale ? `<p class="stale">${ui.esc(t("stale", "마지막 값 · 기준 시각"))} ${checked.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} <button class="fx-link on-dark" data-go="/">${ui.esc(t("retry", "다시 시도"))}</button></p>` : ""}
       <button class="cta" data-go="/s-26">${ui.esc(t("region_check", "지역별 수온 확인"))}${ui.icon("chevR", { size: 20 })}</button>
       <p class="caption">${ui.esc(isExample ? t("example_caption", "예시 데이터 · 실시간 관측값 아님") : `${t("source_label", "출처")}: ${s.source || ""}`)}</p>

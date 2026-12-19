@@ -3,6 +3,16 @@
 // 입력: copy/s-32.json · components/ui.js · design/screens/s-32.json
 import * as ui from "../components/ui.js";
 
+// 시안(15 · 수조 추가/수정): 고르기 칸 오른쪽은 가는 꺾쇠(⌄) — 공통 삼각 화살표 대신 chevD 아이콘을 얹는다
+const CSS = `
+.s32 .s32-sel { position: relative; display: flex; align-items: center; }
+.s32 .s32-sel select { flex: 1; min-width: 0; background-image: none; padding-right: 44px; }
+.s32 .s32-chev { position: absolute; right: 14px; pointer-events: none; color: var(--color-text); }
+.s32 .fx-label { font-size: 13px; }
+`;
+if (!document.getElementById("css-s-32")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-32">${CSS}</style>`);
+const sel = (inner) => `<span class="s32-sel">${inner}${ui.icon("chevD", { size: 20, cls: "s32-chev" })}</span>`;
+
 export default async function render(el, screen, { t }) {
   const id = ui.params().tankId;
   const s = ui.getState();
@@ -11,12 +21,12 @@ export default async function render(el, screen, { t }) {
   const x = cur ? { ...cur } : { name: "", building: "", species: "광어", stockedAt: "", count: null, weightG: null, thermo: false };
   const blds = (s.buildings || []).map((b) => b.name.replace("양식동", "동"));
 
-  const body = ui.page(el, { top: ui.topBar({ title: editing ? t("title_edit", "수조 수정") : t("title_add", "수조 추가") }), tab: "me" });
+  const body = ui.page(el, { top: ui.topBar({ title: editing ? t("title_edit", "수조 수정") : t("title_add", "수조 추가") }), tab: "me", cls: "s32" });
   body.innerHTML = `
     ${ui.field({ id: "name", label: t("name", "수조 이름"), value: x.name, placeholder: t("name_ph", "예: 7번 수조") })}
     <div class="fx-grid2">
-      <label class="fx-field"><span class="fx-label">${ui.esc(t("building", "동"))}</span><select id="bld"><option value="">${ui.esc(t("choose", "선택"))}</option>${blds.map((b) => `<option ${b === x.building ? "selected" : ""}>${ui.esc(b)}</option>`).join("")}</select></label>
-      <label class="fx-field"><span class="fx-label">${ui.esc(t("species", "어종"))}</span><select id="sp"><option>${ui.esc(t("flatfish", "광어"))}</option></select></label>
+      <label class="fx-field"><span class="fx-label">${ui.esc(t("building", "동"))}</span>${sel(`<select id="bld"><option value="">${ui.esc(t("choose", "선택"))}</option>${blds.map((b) => `<option ${b === x.building ? "selected" : ""}>${ui.esc(b)}</option>`).join("")}</select>`)}</label>
+      <label class="fx-field"><span class="fx-label">${ui.esc(t("species", "어종"))}</span>${sel(`<select id="sp"><option>${ui.esc(t("flatfish", "광어"))}</option></select>`)}</label>
     </div>
     <label class="fx-field"><span class="fx-label">${ui.esc(t("stocked", "입식일"))}</span><span class="fx-input-wrap"><input type="date" id="st" value="${ui.esc(x.stockedAt || "")}" max="${ui.today()}"></span></label>
     <div class="fx-grid2">

@@ -21,13 +21,16 @@ if (!document.getElementById("css-s-21")) document.head.insertAdjacentHTML("befo
 
 export default async function render(el, screen, { t }) {
   const mine = (ui.getState().submissions || []).slice().reverse();
+  // 남은 기한: 신고 안내(S-09)가 report_guide에서 받아 둔 값(백엔드 계산)을 먼저 쓰고, 없으면 종료일 + 10일 계산
+  const rp = ui.getState().reports || {};
+  const left = (end) => (!end ? null : end === rp.cityDaysFor && typeof rp.cityDaysLeft === "number" ? rp.cityDaysLeft : ui.dday(end, 10));
   const examples = [
     { doc: t("ex1_doc", "피해 신고서"), office: t("ex1_office", "서귀포시 해양수산과"), when: t("ex1_when", "8월 15일"), status: "접수 확인", dday: 6, ex: true },
     { doc: t("ex2_doc", "진단 의뢰서"), office: t("ex2_office", "제주 수산질병관리원"), when: t("ex2_when", "8월 16일"), status: "전송 완료", ex: true },
     { doc: t("ex3_doc", "피해 신고서"), office: t("ex3_office", "서귀포시 해양수산과"), when: t("ex3_when", "7월 2일"), status: "처리 완료", ex: true },
   ];
   const items = [
-    ...mine.map((s) => ({ doc: s.doc, office: s.office, when: s.date, status: s.status || "전송 완료", dday: s.endDate ? ui.dday(s.endDate, 10) : null, no: s.no, confirmed: s.status === "접수 확인" || s.status === "처리 완료" })),
+    ...mine.map((s) => ({ doc: s.doc, office: s.office, when: s.date, status: s.status || "전송 완료", dday: left(s.endDate), no: s.no, confirmed: s.status === "접수 확인" || s.status === "처리 완료" })),
     ...examples.map((e) => ({ ...e, confirmed: true })),
   ];
   const label = { "접수 확인": t("st_confirm", "접수 확인"), "전송 완료": t("st_sent", "전송 완료"), "처리 완료": t("st_done", "처리 완료") };

@@ -32,6 +32,8 @@ export default async function render(el, screen, { t }) {
     </div>
     <h2 class="fx-section-title">${ui.esc(t("sec_perm", "권한"))}</h2>
     <div class="fx-card flat">${ui.row({ title: t("row_perm", "권한 설정 안내"), sub: t("row_perm_sub", "알림 · 마이크 · 카메라"), go: "/s-30" })}</div>
+    <h2 class="fx-section-title">${ui.esc(t("sec_info", "정보"))}</h2>
+    <div class="fx-card flat">${ui.row({ title: t("row_app", "앱 정보 · 문의"), sub: t("row_app_sub", "버전 · 할 일 기준 문서 · 문의하기"), go: "/s-15" })}</div>
     <h2 class="fx-section-title">${ui.esc(t("sec_account", "계정"))}</h2>
     <div class="fx-card flat">
       ${ui.row({ title: t("row_logout", "로그아웃"), sub: t("row_logout_sub", "시작 화면으로 돌아가요"), attrs: 'id="logout"' })}
@@ -53,7 +55,21 @@ export default async function render(el, screen, { t }) {
     asSheet();
     if (await box) { e.target.checked = false; save("alert", false); }
   };
-  $("#n-report").onchange = (e) => save("report", e.target.checked);
+  // 시안: 신고 기한 알림을 끌 때도 확인 시트 (경고 상자 + '그래도 끄기' 빨간 버튼) — 10일 기한은 CLAUDE.md F-05 기준
+  $("#n-report").onchange = async (e) => {
+    if (e.target.checked) return save("report", true);
+    e.target.checked = true;
+    const box = ui.confirmBox({
+      title: t("report_off_title", "신고 기한 알림을 끌까요?"),
+      body: ui.esc(t("report_off_body", "신고 기한을 놓칠 수 있어요.")),
+      extra: `<p class="fx-box-note warn">${ui.esc(t("report_off_warn", "시·군·구 신고는 재난 종료일부터 10일 안에 해야 해요."))}</p>`,
+      ok: t("report_off_ok", "그래도 끄기"), cancel: t("cancel", "취소"), danger: true,
+    });
+    asSheet();
+    const h = document.querySelector(".fx-dim .fx-modal h2");
+    if (h) { h.style.cssText = "display:flex;align-items:center;gap:8px"; h.insertAdjacentHTML("afterbegin", `<span style="color:var(--alert-warn-bg);display:inline-flex">${ui.icon("bell", { size: 20 })}</span>`); }
+    if (await box) { e.target.checked = false; save("report", false); }
+  };
   $("#n-skipped").onchange = (e) => save("skipped", e.target.checked);
   $("#n-todo").onchange = (e) => save("todo", e.target.checked);
 

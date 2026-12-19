@@ -20,6 +20,13 @@ const CSS = `
 .s19 .s19-miss .fx-link { color: var(--color-primary); font-size: 14px; min-height: 32px; }
 .s19 .s19-ai { font-size: 13px; padding: 12px 14px; }
 .s19 .fx-btn.full { border-radius: 16px; }
+.s19-clist { border: 1px solid var(--color-border); border-radius: 16px; padding: 0 16px; }
+.s19-cl { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.s19-cl + .s19-cl { border-top: 1px solid var(--color-border); }
+.s19-cl .fx-tile { color: var(--color-primary); }
+.s19-cl > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.s19-cl b { font-size: 15px; }
+.s19-cl small { font-size: 12px; color: var(--color-text-muted); }
 `;
 if (!document.getElementById("css-s-19")) document.head.insertAdjacentHTML("beforeend", `<style id="css-s-19">${CSS}</style>`);
 
@@ -61,16 +68,25 @@ export default async function render(el, screen, { t }) {
     if (ui.isGuest()) return ui.guestGate(t);
     if (missing.length) return ui.snackbar(t("fill_first", "빈 필수 칸을 먼저 채워 주세요"), { action: t("goto", "바로 가기"), onAction: () => toEdit(true) });
     const attach = [t("doc_title", "어업 재해 피해 신고서"), photos ? `${t("photo", "사진")} ${photos}${t("sheet_unit", "장")}` : ""].filter(Boolean).join(" · ");
-    const ok = await ui.confirmBox({
+    // 시안(12 · S-19 제출 확인): 아래에서 올라오는 시트 · 아이콘 줄 3개(받는 기관 / 첨부 n개 / 보내는 개인정보) · 개인정보 동의 체크 후 [제출하기]
+    const attachN = 1 + (photos ? 1 : 0);
+    const line = (ic, k, v) => `<div class="s19-cl"><span class="fx-tile">${ui.icon(ic, { size: 20 })}</span><span><b>${ui.esc(k)}</b><small>${ui.esc(v)}</small></span></div>`;
+    const pending = ui.confirmBox({
       title: t("confirm_title", "이대로 제출할까요?"),
       body: "",
-      extra: `<div>
-        <div class="fx-kv"><span>${ui.esc(t("c_to", "받는 기관"))}</span><span>${ui.esc(office)}</span></div>
-        <div class="fx-kv"><span>${ui.esc(t("c_attach", "첨부"))}</span><span>${ui.esc(attach)}</span></div>
-        <div class="fx-kv"><span>${ui.esc(t("c_private", "보내는 개인정보"))}</span><span>${ui.esc(t("c_private_v", "이름 · 휴대폰 번호 · 양식장 주소"))}</span></div></div>
-        <p class="fx-note">${ui.esc(t("mock_note", "본선에서는 모의 전송이에요. 실제 기관으로는 보내지 않아요."))}</p>`,
+      sheet: true,
+      extra: `<div class="s19-clist">
+        ${line("doc", t("c_to", "받는 기관"), office)}
+        ${line("list", `${t("c_attach", "첨부")} ${attachN}${t("count_unit", "개")}`, attach)}
+        ${line("user", t("c_private", "보내는 개인정보"), t("c_private_v", "이름 · 휴대폰 번호 · 양식장 주소"))}</div>
+        ${ui.checkbox("c-agree", t("c_agree", "위 개인정보를 받는 기관에 보내는 데 동의해요"))}
+        <p class="fx-note" style="font-size:12px">${ui.esc(t("mock_note", "본선에서는 모의 전송이에요. 실제 기관으로는 보내지 않아요."))}</p>`,
       ok: t("c_ok", "제출"), cancel: t("c_cancel", "취소"),
     });
+    const dim = [...document.querySelectorAll(".fx-dim")].pop();
+    const okBtn = dim?.querySelector('[data-v="1"]'), agree = dim?.querySelector("#c-agree");
+    if (okBtn && agree) { okBtn.disabled = true; agree.onchange = () => (okBtn.disabled = !agree.checked); }
+    const ok = await pending;
     if (!ok) return;
     ui.go("/s-20", { ok: navigator.onLine !== false, office, doc: t("doc_title_short", "피해 신고서"), photos, fields: f, filled, kind: p.kind });
   };

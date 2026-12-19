@@ -258,6 +258,20 @@ def hourly(code: str, days: int = 7) -> list[dict]:
              "salinity": float(r["salinity"]) if r["salinity"] is not None else None} for r in rows]
 
 
+def level_on(c, region: str | None, day: dt.date, days: int = 30) -> str:
+    """그 날짜의 특보 단계 (할 일 API용). 관할 관측소의 그날까지 하루 최고 수온으로 판정.
+    그날·전날 값이 없으면 '확인 필요' (N-01)."""
+    code = station_for(region)
+    rows = c.execute(
+        "select (observed_at at time zone 'Asia/Seoul')::date d, max(water_temp) t from water_obs "
+        "where station_code = %s and " + VALID_SQL + " "
+        "and (observed_at at time zone 'Asia/Seoul')::date between %s and %s group by 1 order by 1",
+        (code, day - dt.timedelta(days=days), day)).fetchall()
+    if not rows or rows[-1]["d"] < day - dt.timedelta(days=1):
+        return "확인 필요"
+    return judge_days([(r["d"], float(r["t"])) for r in rows])[-1][2]
+
+
 def temp_for(farm_id: int, day: dt.date) -> dict | None:
     """기록 자동 채움용: 그날 어가 근처 관측소의 하루 최고 수온 (수조 수온 아님, 사용자가 고칠 수 있게)."""
     with connect() as c:

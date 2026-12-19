@@ -57,6 +57,11 @@ INTERVAL = max(1.0, float(config.env("CONSOLE_SYNC_SEC") or 5))
 _lock = threading.RLock()
 _subs_lock = threading.Lock()   # 알림 구독 목록 전용. 동기화(_lock, DB 왕복 수 초)와 분리해야 SSE 연결이 서버 전체를 멈추지 않는다
 _wake = threading.Event()
+# git 버튼(pull·최신 main 받기·브랜치 이동·PR 병합)이 내 폴더 파일을 바꾸는 동안은 동기화를 멈춘다.
+# 멈추지 않으면 git이 잠깐 꺼내 놓은 예전 파일(DB 이력에 없는 줄바꿈 모양 등)을 '새 편집'으로 보고 DB에 올려
+# 팀 최신본을 덮어쓴다 (12/19 project.json 사고 2번). 값: git 작업을 시작한 시각, 0이면 작업 없음.
+_git_busy = {"since": 0.0}
+GIT_BUSY_MAX = 300  # git이 멈춰도 5분 뒤에는 동기화를 다시 돈다
 _subs: list[queue.Queue] = []
 _status = {"enabled": False, "ok": None, "error": "", "last_sync": None, "last_rev": 0, "uploaded": 0, "downloaded": 0,
            "conflicts": [], "reverted": 0, "started": False}
@@ -273,11 +278,22 @@ def delete(rel: str, member: str | None) -> None:
 
 
 # ------------------------------------------------------------------ 한 번 맞추기
-def sync_once(member: str | None = None) -> dict:
-    """내 폴더 ↔ DB를 한 번 맞춘다. 반환: 이번에 받은 경로·올린 경로."""
+def _git_running() -> bool:
+    since = _git_busy["since"]
+    if since and time.time() - since > GIT_BUSY_MAX:
+        _git_busy["since"] = 0.0
+        return False
+    return bool(since)
+
+
+def sync_once(member: str | None = None, force: bool = False) -> dict:
+    """내 폴더 ↔ DB를 한 번 맞춘다. 반환: 이번에 받은 경로·올린 경로.
+    git 작업 중에는 건너뛴다 (force=True는 prepare_git·after_git 안에서만)."""
     if not enabled():
         _status.update(enabled=False)
         return {"down": [], "up": []}
+    if _git_running() and not force:
+        return {"down": [], "up": [], "git_busy": True}
     _status["enabled"] = True
     member = member or _member_hint["name"]
     down, up = [], []
@@ -477,33 +493,80 @@ def prepare_git() -> list[str]:
     if not enabled():
         return []
     from . import gitops
-    sync_once()                                   # 못 올린 편집이 있으면 먼저 올린다 (실패하면 예외 → git 작업 중단)
-    st = _load_state()
-    log: list = []
-    tracked, untracked = [], []
-    for f in gitops.status()["files"]:
-        p = f["path"]
-        if not is_live(p) or f["kind"] == "지움":
-            continue
-        cur = _read_local(os.path.join(config.ROOT, p))
-        known = st["files"].get(p)
-        if cur is None or not known or _sha(cur) != known["sha"]:
-            raise RuntimeError(f"{p}: 아직 공유 DB에 안 올라간 변경이 있어요. 잠시 뒤 다시 눌러 주세요")
-        (untracked if f["kind"] == "새 파일" else tracked).append(p)
-    if tracked:
-        gitops.run(["checkout", "--", *tracked], log)
-    for p in untracked:
-        os.remove(os.path.join(config.ROOT, p))
-    return tracked + untracked
+    with _lock:                                   # 돌고 있는 동기화가 끝난 뒤에 시작한다
+        sync_once(force=True)                     # 못 올린 편집이 있으면 먼저 올린다 (실패하면 예외 → git 작업 중단)
+        _git_busy["since"] = time.time()          # 여기부터 after_git까지 동기화를 멈춘다
+    try:
+        st = _load_state()
+        log: list = []
+        tracked, untracked = [], []
+        for f in gitops.status()["files"]:
+            p = f["path"]
+            if not is_live(p) or f["kind"] == "지움":
+                continue
+            cur = _read_local(os.path.join(config.ROOT, p))
+            known = st["files"].get(p)
+            if cur is None or not known or _sha(cur) != known["sha"]:
+                raise RuntimeError(f"{p}: 아직 공유 DB에 안 올라간 변경이 있어요. 잠시 뒤 다시 눌러 주세요")
+            (untracked if f["kind"] == "새 파일" else tracked).append(p)
+        if tracked:
+            gitops.run(["checkout", "--", *tracked], log)
+        for p in untracked:
+            os.remove(os.path.join(config.ROOT, p))
+        return tracked + untracked
+    except BaseException:
+        # git 작업을 시작하지 않고 멈춤 → 꺼낸 git 사본을 DB 최신본으로 되돌리고 동기화를 다시 연다
+        after_git()
+        raise
+
+
+def restore_from_db() -> list[str]:
+    """git 작업 뒤: 공유 파일을 모두 DB 최신본으로 덮어쓴다. git이 꺼내 놓은 내용은 절대 DB에 올리지 않는다.
+    - DB에 있는 파일: 내 폴더 내용이 다르면 DB 내용으로 바꾼다 (main이 더 예전이어도 팀 최신본이 이긴다)
+    - DB에서 지운 파일: git이 다시 꺼내 놓았으면 지운다 (지우기는 편집툴 버튼으로만)
+    - DB에 없는 공유 파일(main에 새로 생긴 파일): 그대로 두면 다음 동기화가 올린다
+    반환: 바꾼 경로"""
+    changed = []
+    with _lock:
+        st = _load_state()
+        files = st["files"]
+        with _conn() as c:
+            rows = c.execute("SELECT path, sha, content, deleted, rev FROM console.files").fetchall()
+        for r in rows:
+            rel = r["path"]
+            if not is_live(rel):
+                continue
+            ab = os.path.join(config.ROOT, rel)
+            cur = _read_local(ab)
+            if r["deleted"]:
+                if cur is not None:
+                    os.remove(ab)
+                    changed.append(rel)
+                files.pop(rel, None)
+                continue
+            if cur is None or _sha(cur) != r["sha"]:
+                _write_local(rel, bytes(r["content"]))
+                changed.append(rel)
+            files[rel] = {"sha": r["sha"], "rev": r["rev"]}
+        if rows:
+            st["last_rev"] = max(st["last_rev"], max(r["rev"] for r in rows))
+        _save_state(st)
+    _status["reverted"] += len(changed)
+    return changed
 
 
 def after_git() -> None:
     try:
-        r = sync_once()
-        if r["down"]:
-            _after_download(r["down"])
+        down = restore_from_db()
+        r = sync_once(force=True)
+        down += r["down"]
+        if down:
+            _after_download(down)
+            publish({"type": "files", "paths": down, "by": None})
     except Exception:
         pass
+    finally:
+        _git_busy["since"] = 0.0
     kick()
 
 

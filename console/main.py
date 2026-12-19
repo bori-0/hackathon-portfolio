@@ -910,7 +910,12 @@ def git_pr(request: Request, p: dict = Body(...)):
 def git_pr_merge(request: Request, p: dict = Body(...)):
     if not is_lead(request):
         raise HTTPException(403, "병합은 GitHub·서버 담당만 해요 (설정 탭에서 지정)")
-    r = gitops.pr_merge(int(p.get("number") or 0), p.get("method") or "squash")
+    # gh pr merge --delete-branch는 지금 브랜치가 그 PR이면 main으로 옮기고 pull한다 → 다른 git 버튼처럼 동기화를 멈추고 감싼다
+    _git_guard()
+    try:
+        r = gitops.pr_merge(int(p.get("number") or 0), p.get("method") or "squash")
+    finally:
+        live.after_git()
     store.log(member_of(request), "git", f"PR #{p.get('number')} 병합")
     checks.invalidate()
     return js(r)

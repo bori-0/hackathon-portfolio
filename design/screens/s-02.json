@@ -1,18 +1,8 @@
 {
   "status": "todo",
   "figma": "",
-  "notes": "시안 없음. 마릿수와 평균 무게를 입력받아 S-03으로 넘긴다(API shipment 입력값). 공통 색·카드·ButtonPrimary는 S-01과 같게.",
-  "source": "design/fishcare_design.md",
-  "layout": {
-    "type": "single_column",
-    "card_radius": "24px"
-  },
-  "fields": {
-    "fish_count": "마릿수",
-    "avg_weight_kg": "평균 무게(kg)"
-  },
-  "cta": "결정 카드 만들기",
-  "rule": "확인되지 않은 수치와 기한은 지어내지 않고 확인 필요로 표시",
+  "owner": "",
+  "notes": "시안 없음. 화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다.",
   "updated_by": "홍미경",
-  "updated_at": "2026-12-18T13:48:50+09:00"
+  "updated_at": "2026-12-19T11:42:35+09:00"
 }

@@ -6,8 +6,8 @@
   "state": "default",
   "type": "character",
   "source": "fishcare-figma 1.svg",
-  "status": "ready",
+  "status": "v1_not_used",
   "alt": "광어 캐릭터",
-  "note": "480×320, 배경 투명. 시안에서는 헤더 메뉴 오른쪽에 54×36px로 배치.",
+  "note": "[v1] v2 모바일 홈에서는 쓰지 않음. 480×320, 배경 투명. 시안에서는 헤더 메뉴 오른쪽에 54×36px로 배치.",
   "at": "2026-12-18T00:40:18+09:00"
 }

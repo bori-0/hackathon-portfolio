@@ -14,6 +14,7 @@
 
 ## 홈 시안
 
-- 디자인 가이드 원문: `fishcare_design.md`
-- 홈 데스크톱 시안 그림: `assets/s-01/home-desktop.webp` (S-01만 있음. S-02~S-06과 모바일 시안은 없음)
-- 시안의 수온·날짜·할 일은 예시예요. 실제 값은 API에서 받고, 확인 안 된 값은 '확인 필요'로 표시해요.
+- 디자인 가이드: `fishcare_design.md` (v2, 모바일 390×844 확정본)
+- 기준 시안: https://claude.ai/artifact/Tfym1tq4J2f1NhugZHrfvP (작성자만 열림)
+- `assets/s-01/`의 이미지와 `home-desktop.webp`는 v1(데스크톱) 시안이라 v2 홈에서는 쓰지 않아요.
+- 시안의 수온·단계·할 일은 예시예요. 실제 값은 API에서 받고, 확인 안 된 값은 '확인 필요'로 표시해요.

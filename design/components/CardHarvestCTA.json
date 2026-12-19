@@ -1,0 +1,12 @@
+{
+  "name": "출하 판단 카드",
+  "file_name": "CardHarvestCTA",
+  "variants": "기본 · 수조 정보 없음",
+  "screens": "S-01",
+  "note": "가이드 5.6. 바탕 --color-primary, 반경 --radius-cta, 패딩 12×16. 저울 아이콘 타일 44(흰 14%) · harvest_title 17/700 흰색 · harvest_desc 14 --color-on-photo-muted · 오른쪽 화살표. 누르면 S-03. 수조 정보가 없으면 IA대로 '수조 정보를 입력하면 계산할 수 있어요 [입력하기]'.",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": "홍미경",
+  "at": "2026-12-19T11:43:00+09:00"
+}

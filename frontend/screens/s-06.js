@@ -215,12 +215,13 @@ export default async function render(el, screen, { APIS, call, t }) {
       };
     });
     // [시안 없음] IA 기준: 저장 뒤 폐사체 처리 전 확인
-    await ui.confirmBox({
+    // IA: 폐사 기록 직후 신고 안내(S-09)를 연다. 특약 있음이면 S-09가 S-10으로 보낸다
+    const toReport = await ui.confirmBox({
       title: t("after_title", "폐사체를 처리하기 전에 확인해요"),
       body: ui.esc(t("after_body", "사진을 찍어 두었는지, 신고 안내를 봤는지 확인한 뒤 처리해 주세요. 신고에 쓸 수 있어요.")),
-      ok: t("after_ok", "확인했어요"), cancel: "",
+      ok: t("after_report", "신고 안내 보기"), cancel: t("after_list", "기록으로 가기"),
     });
-    ui.go("/s-08");
+    ui.go(toReport ? "/s-09" : "/s-08");
   }
 
   if (p.manual || !draft) formView(); else confirmView();

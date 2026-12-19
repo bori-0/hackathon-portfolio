@@ -100,6 +100,7 @@ export default async function render(el, screen, { APIS, call, t }) {
     // 입식·출하(S-22)는 수조 하나(S-24)의 [입식·출하 입력]에서 연다 — 시안의 기록 화면에는 입구가 없다
     body.innerHTML = `
       ${ui.chips("kind", [{ value: "전체", label: t("f_all", "전체") }, { value: "사육관리일지", label: t("f_care", "사육관리일지") }, { value: "폐사일지", label: t("f_death", "폐사일지") }], filter)}
+      <button class="fx-link" data-forms style="align-self:flex-end">${ui.esc(t("forms_btn", "양식으로 서류 만들기"))} ${ui.icon("chevR", { size: 16 })}</button>
       ${days.map((d, i) => {
         const ds = deaths.filter((r) => r.date === d);
         const label = d === day0 ? t("today", "오늘") : d === day1 ? t("yesterday", "어제") : "";
@@ -109,6 +110,7 @@ export default async function render(el, screen, { APIS, call, t }) {
       }).join("")}`;
     ui.bind(el);
     ui.onChips(body, "kind", (v) => { filter = v; draw(); });
+    body.querySelector("[data-forms]").onclick = () => ui.go("/s-18"); // IA: 기록에서 양식(S-18)을 연다
     body.querySelectorAll("[data-id]").forEach((c) => {
       const open = (e) => { if (e.target.closest("[data-report]")) return ui.go("/s-09"); ui.go("/s-23", { id: c.dataset.id }); };
       c.onclick = open; c.onkeydown = (e) => { if (e.key === "Enter") open(e); };

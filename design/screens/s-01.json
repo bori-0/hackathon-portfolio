@@ -1,6 +1,6 @@
 {
   "status": "design",
-  "figma": "",
+  "figma": "https://www.figma.com/design/DGkaBDbA5wwffREAt7FFDm/AX_%ED%95%B4%EC%BB%A4%ED%86%A4_%ED%8F%90%EC%82%AC%EC%97%90-%EC%9D%98%ED%95%9C-%EB%B3%B4%ED%97%98%EB%A3%8C-%EC%B2%AD%EA%B5%AC?node-id=167-73",
   "owner": "",
   "notes": "v2 모바일 홈(390×844) 시안: https://claude.ai/artifact/Tfym1tq4J2f1NhugZHrfvP (작성자만 열림). 위→아래: TopBar(홈) → SectionHero(+WidgetTemperature) → BarAlertStage → AccordionTodo(접힘) → CardHarvestCTA, 아래 BottomTabBar 고정. 세부는 design/fishcare_design.md. 예시 수온·단계·할 일은 실제 값이 아니다(가이드 10장).",
   "source": "design/fishcare_design.md",
@@ -8,6 +8,6 @@
     "mobile_width": 390,
     "mobile_height": 844
   },
-  "updated_by": "홍미경",
-  "updated_at": "2026-12-19T11:42:35+09:00"
+  "updated_by": "정사무엘",
+  "updated_at": "2026-12-19T16:31:42+09:00"
 }

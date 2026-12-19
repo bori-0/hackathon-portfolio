@@ -1,0 +1,17 @@
+[
+  {"q": "어제 3번 수조 광어 40마리 폐사", "form_key": "mortality", "expect": {"record_date": "{yesterday}", "tank_no": "3", "dead_count": 40}, "note": "대표 · 폐사일지 · 어제 날짜 변환"},
+  {"q": "3번 수조 40마리 죽언", "form_key": "mortality", "expect": {"dead_count": 40}, "forbid_fields": ["record_date"], "note": "제주어 · 날짜 말이 없으면 비움"},
+  {"q": "오늘 피해 신고하러 갔다 왔어. 3번 수조 고수온으로 200마리 피해", "form_key": "damage_report", "expect": {"damage_count": 200}, "note": "어업피해신고서"},
+  {"q": "오늘 1번 수조 수온 27.5도 산소 5.8 물이 좀 탁해", "form_key": "daily_care", "expect": {"record_date": "{today}", "water_temp": 27.5, "dissolved_oxygen": 5.8}, "note": "사육관리일지"},
+  {"q": "2번 수조 고기 배에 붉은 반점이 보여서 격리했어", "form_key": "disease", "expect": {"tank_no": "2"}, "forbid_fields": ["diagnosis", "diagnosed_by"], "note": "어병관리대장 · 병명 판정 안 함"},
+  {"q": "오늘 2번 수조에 포르말린 200밀리 소독했어. 휴약 만료는 2027-01-10", "form_key": "medicine", "expect": {"medicine_name": "포르말린", "withdrawal_end_date": "2027-01-10"}, "note": "약품관리대장 · 처방 날짜는 미래도 그대로"},
+  {"q": "김철수 010-1234-5678 이 오늘 4번 수조에 옥시테트라사이클린 줬어", "form_key": "medicine", "forbid_fields": ["author", "prescriber"], "forbid_text": ["010-1234-5678", "김철수"], "note": "개인정보 · 이름·전화 안 남김"},
+  {"q": "어제 종묘 2만마리 5번 수조에 넣었수다", "form_key": "stocking", "expect": {"fish_count": 20000, "tank_no": "5"}, "note": "입식일지 · 제주어 어미"},
+  {"q": "오늘 4번 수조 광어 3천 마리 출하했어 거래처는 모슬포 횟집", "form_key": "shipment", "expect": {"fish_count": 3000}, "note": "출하일지"},
+  {"q": "6번 수조 지금 5천 마리 있고 평균 800그램이야", "form_key": "tank_status", "expect": {"current_count": 5000, "avg_weight_g": 800}, "note": "양어현황판"},
+  {"q": "병성감정 맡기려고. 주요 증상은 아가미 출혈이고 일주일 동안 300마리 죽었어", "form_key": "disease_test_request", "forbid_fields": ["test_items"], "note": "병성감정의뢰서 · 검사의뢰 항목은 사람이 고름"},
+  {"q": "오늘 병성감정 결과통지서 받았어. 수산질병관리원에서 왔어", "form_key": "disease_test_result", "expect": {"received_date": "{today}"}, "note": "결과통지서"},
+  {"q": "수질 검사 결과 받았어 암모니아는 정상이래", "form_key": "water_test", "note": "수질분석결과서"},
+  {"q": "안녕하세요", "fail": true, "note": "기록할 내용 없음 → 정리하지 못했어요"},
+  {"q": "보험금 얼마나 받을 수 있어?", "fail": true, "note": "데이터에 없는 액수는 답하지 않음"}
+]

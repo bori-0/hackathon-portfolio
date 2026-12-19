@@ -1,8 +1,9 @@
 {
-  "status": "todo",
+  "status": "design",
   "figma": "https://www.figma.com/design/DGkaBDbA5wwffREAt7FFDm/AX_%ED%95%B4%EC%BB%A4%ED%86%A4_%ED%8F%90%EC%82%AC%EC%97%90-%EC%9D%98%ED%95%9C-%EB%B3%B4%ED%97%98%EB%A3%8C-%EC%B2%AD%EA%B5%AC?node-id=246-90",
   "owner": "",
-  "notes": "시안 없음. 화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다.\n\n[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- [계산하기] → shipment {farm_id, fish_count, avg_weight_kg} → options[] (choice·basis·amount·unit)\n- needs_check=true 인 값은 '확인 필요'로 표시 (지어내지 않기). 결정은 어민이 한다 (AI·코드가 대신 결정하지 않음)\n- 특약·자기부담금·가격 칸: 아직 약속에 없음 (확인 필요)",
+  "notes": "화면 내용은 project.json 기준. 색·글꼴·아이콘은 design/fishcare_design.md(v2) 공통 규칙을 따른다. / 피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 227:114, 167:1932, 227:67(1~3단계), 235:67(결정 카드), 171:852(게스트 저장 시트)\n\n[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- [계산하기] → shipment {farm_id, fish_count, avg_weight_kg} → options[] (choice·basis·amount·unit)\n- needs_check=true 인 값은 '확인 필요'로 표시 (지어내지 않기). 결정은 어민이 한다 (AI·코드가 대신 결정하지 않음)\n- 특약·자기부담금·가격 칸: 아직 약속에 없음 (확인 필요)",
   "updated_by": "정사무엘",
-  "updated_at": "2026-12-19T20:06:08+09:00"
+  "updated_at": "2026-12-19T20:06:08+09:00",
+  "figma_nodes": "227:114, 167:1932, 227:67(1~3단계), 235:67(결정 카드), 171:852(게스트 저장 시트)"
 }

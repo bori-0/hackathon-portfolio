@@ -1,8 +1,9 @@
 {
-  "status": "todo",
+  "status": "design",
   "figma": "https://www.figma.com/design/DGkaBDbA5wwffREAt7FFDm/AX_%ED%95%B4%EC%BB%A4%ED%86%A4_%ED%8F%90%EC%82%AC%EC%97%90-%EC%9D%98%ED%95%9C-%EB%B3%B4%ED%97%98%EB%A3%8C-%EC%B2%AD%EA%B5%AC?node-id=167-1030",
-  "notes": "[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- 기록 목록 ← records (farm_id). 최신 날짜가 위, 같은 날은 나중 저장이 위\n- fish_count가 없으면 비워 둔다 (0으로 쓰지 않기). 누르면 S-23\n- 기록이 없으면 [말하기] → S-04",
+  "notes": "피그마 보드 'AX_해커톤_폐사에 의한 보험료 청구' (화면 이미지 + 화면 구조도, 2026-12-19) · 원본 ID 167:1030\n\n[API 연결 · 12/19 정사무엘] 디자인·버튼 코드가 들어오면 아래대로 연결 (call(APIS.<id>) → { data, mock }). 응답 칸 이름은 project.json api 그대로.\n- 기록 목록 ← records (farm_id). 최신 날짜가 위, 같은 날은 나중 저장이 위\n- fish_count가 없으면 비워 둔다 (0으로 쓰지 않기). 누르면 S-23\n- 기록이 없으면 [말하기] → S-04",
   "owner": "",
   "updated_by": "정사무엘",
-  "updated_at": "2026-12-19T20:06:08+09:00"
+  "updated_at": "2026-12-19T20:06:08+09:00",
+  "figma_nodes": "167:1030"
 }

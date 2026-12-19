@@ -1,0 +1,12 @@
+{
+  "name": "체크박스 (약관 동의)",
+  "file_name": "Checkbox",
+  "variants": "[미정]",
+  "screens": "A-04, A-05",
+  "note": "필수·선택 동의, 전체 동의 [제안]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-19T00:50:42+09:00"
+}

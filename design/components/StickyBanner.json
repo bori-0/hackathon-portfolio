@@ -1,0 +1,12 @@
+{
+  "name": "스티키 배너 (sticky banner)",
+  "file_name": "StickyBanner",
+  "variants": "[미정]",
+  "screens": "S-01, S-02, S-09, S-10 (게스트)",
+  "note": "스크롤해도 화면 위에 붙어 있는 안내 띠. \"게스트 모드는 예시로 표시돼요\"와 [가입하기] [제안]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-19T11:00:59+09:00"
+}

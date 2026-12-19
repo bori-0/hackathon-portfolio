@@ -1,0 +1,12 @@
+{
+  "name": "인증번호 입력",
+  "file_name": "Component22",
+  "variants": "[미정]",
+  "screens": "A-04, A-07, A-08, S-13",
+  "note": "유효 3분 표시, 재전송은 30초 뒤부터 [제안]",
+  "assets": [],
+  "figma": "",
+  "status": "todo",
+  "by": null,
+  "at": "2026-12-19T11:00:59+09:00"
+}

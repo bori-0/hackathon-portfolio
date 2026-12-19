@@ -14,7 +14,8 @@
 
 ## 홈 시안
 
-- 디자인 가이드: `fishcare_design.md` (v2, 모바일 390×844 확정본)
+- 디자인 시스템: `jangdam_design_system.md` (장담 v1.0, 2026-12 — 원본 PDF `장담_디자인시스템_종합.pdf`). 컬러·타이포·레이아웃·컴포넌트 15종·상태 화면·보이스
+- (예전 `fishcare_design.md` v2는 12/19 21:22 편집툴에서 지움 — main 기록에는 남아 있어요)
 - 기준 시안: https://claude.ai/artifact/Tfym1tq4J2f1NhugZHrfvP (작성자만 열림)
 - `assets/s-01/`의 이미지와 `home-desktop.webp`는 v1(데스크톱) 시안이라 v2 홈에서는 쓰지 않아요.
 - 시안의 수온·단계·할 일은 예시예요. 실제 값은 API에서 받고, 확인 안 된 값은 '확인 필요'로 표시해요.

@@ -6,10 +6,41 @@ import * as ui from "../components/ui.js";
 const FAIL = "정리하지 못했어요";
 
 // API가 꺼져 있을 때 시연이 멈추지 않게 쓰는 아주 작은 규칙 (숫자·날짜는 문장에 있는 것만 쓴다)
+// 말한 문장에서 '○마리'의 숫자를 코드가 읽는다 — "30마리"·"서른 마리"·"마흔두 마리"·"삼십 마리"·"천이백 마리"
+// 문장에 없으면 null (지어내지 않음 → S-06이 '확인 필요'로 보여 줌)
+const NATIVE_TENS = { 열: 10, 스물: 20, 스무: 20, 서른: 30, 마흔: 40, 쉰: 50, 예순: 60, 일흔: 70, 여든: 80, 아흔: 90 };
+const NATIVE_ONES = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 석: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9 };
+const SINO = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 륙: 6, 칠: 7, 팔: 8, 구: 9 };
+const SINO_UNIT = { 십: 10, 백: 100, 천: 1000 };
+function nativeNum(w) {
+  let n = 0, rest = w;
+  for (const [k, v] of Object.entries(NATIVE_TENS)) if (rest.startsWith(k)) { n = v; rest = rest.slice(k.length); break; }
+  if (rest) { if (!(rest in NATIVE_ONES)) return null; n += NATIVE_ONES[rest]; }
+  return n || null;
+}
+function sinoNum(w) {
+  let total = 0, digit = 0;
+  for (const ch of w) {
+    if (ch in SINO) { if (digit) return null; digit = SINO[ch]; }
+    else if (ch in SINO_UNIT) { total += (digit || 1) * SINO_UNIT[ch]; digit = 0; }
+    else if (ch === "만") { total = (total + digit || 1) * 10000; digit = 0; }
+    else return null;
+  }
+  return total + digit || null;
+}
+function countFrom(text = "") {
+  const m = text.match(/(\d[\d,]*|[가-힣]+(?:\s[가-힣]+)?)\s*마리/);
+  if (!m) return null;
+  if (/^\d/.test(m[1])) return Number(m[1].replace(/,/g, ""));
+  const word = m[1].replace(/\s/g, "");
+  // '광어서른' 처럼 앞말이 붙어 있으면 뒤에서부터 가장 긴 숫자말을 찾는다
+  for (let i = 0; i < word.length; i++) { const w = word.slice(i); const v = nativeNum(w) ?? sinoNum(w); if (v) return v; }
+  return null;
+}
+
 function localDraft(text) {
-  const m = text.match(/(\d[\d,]*)\s*마리/);
   if (/(폐사|죽)/.test(text)) {
-    return { record_date: /어제/.test(text) ? null : ui.today(), kind: "폐사", fish_count: m ? Number(m[1].replace(/,/g, "")) : null, content: text };
+    return { record_date: /어제/.test(text) ? null : ui.today(), kind: "폐사", fish_count: countFrom(text), content: text };
   }
   if (/(사료|산소|차광|점검|체크)/.test(text)) return { record_date: ui.today(), kind: "할 일", fish_count: null, content: text };
   return null;
@@ -157,9 +188,13 @@ export default async function render(el, screen, { APIS, call, t }) {
     if (isQuestion(text)) return answer(text);
     let draft = null;
     try {
-      const { data } = await call(APIS.record_draft, { body: { text } });
+      const { data, mock } = await call(APIS.record_draft, { body: { text } });
       draft = data?.draft && typeof data.draft === "object" ? data.draft : null;
       if (data?.draft === FAIL) draft = null;
+      // AI 키가 없어 가짜 답(X-Mock)이면 늘 같은 초안이 오므로, 말한 문장으로 코드가 만든 초안을 쓴다
+      if (mock) draft = localDraft(text);
+      // AI가 마릿수를 놓쳤는데 문장에 '○마리'가 있으면 그 숫자로 채운다
+      else if (draft && draft.fish_count == null) draft.fish_count = countFrom(text);
     } catch { draft = localDraft(text); }
     if (!draft) return ui.go("/s-05", { raw: text });
     if (draft.kind === "폐사") return ui.go("/s-06", { draft, raw: text, building: ui.params().building || "" });

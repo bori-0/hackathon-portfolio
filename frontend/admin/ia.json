@@ -303,7 +303,7 @@
       "metrics": [
         {
           "label": "신고 전 잠정 폐사 추이",
-          "form": "권역별 주별 막대 (같은 세로축) · 주의보·경보 주는 노란 띠",
+          "form": "권역별 주별 막대 (같은 세로축) · 주의보·경보 주는 분홍 띠",
           "tables": "rec_mortality(record_date, dead_count) + farms.region, 신고 여부는 rec_damage_report.reported_date와 비교",
           "status": "calc",
           "viz": {

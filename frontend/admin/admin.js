@@ -50,9 +50,9 @@ async function loadLive() {
 const EX = IA.export;
 // 버튼: data-exp에 API 조건을 넣어 두고, 누르면 PIN 머리글을 붙여 받아서 파일로 저장
 const expBtn = (q, label = EX.button) => (live
-  ? `<button type="button" class="exp" data-exp="${esc(new URLSearchParams(q))}">⤓ ${esc(label)}</button>`
-  : `<button type="button" class="exp" disabled title="${esc(dataLabel())}">⤓ ${esc(label)}</button>`);
-const expOff = () => `<button type="button" class="exp" disabled title="${esc(EX.off_tip)}">⤓ ${esc(EX.off)}</button>`;
+  ? `<button type="button" class="exp" data-exp="${esc(new URLSearchParams(q))}"><span class="ic" aria-hidden="true">⤓</span> ${esc(label)}</button>`
+  : `<button type="button" class="exp" disabled title="${esc(dataLabel())}"><span class="ic" aria-hidden="true">⤓</span> ${esc(label)}</button>`);
+const expOff = () => `<button type="button" class="exp" disabled title="${esc(EX.off_tip)}"><span class="ic" aria-hidden="true">⤓</span> ${esc(EX.off)}</button>`;
 
 async function download(btn) {
   const q = new URLSearchParams(btn.dataset.exp);

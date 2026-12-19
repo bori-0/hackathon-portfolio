@@ -34,6 +34,7 @@ const CSS = `
 .s02 .s02-item .t { flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .s02 .s02-item .t b { font-size: 15px; font-weight: 700; }
 .s02 .s02-item .t small { font-size: 12.5px; color: var(--color-text-muted); }
+.s02 .s02-item .t .s02-why { min-height: 28px; padding: 2px 0; align-self: flex-start; }
 .s02 .s02-item .fx-tick { width: 40px; height: 40px; margin-right: -8px; }
 .s02 .s02-do { gap: 10px; }
 .s02 .s02-do .s02-head { border: 0; padding: 0; }
@@ -88,7 +89,8 @@ export default async function render(el, screen, { APIS, call, t }) {
         <div class="row"><input id="do" type="number" value="${ui.esc(oxygen)}" placeholder="${ui.esc(t("do_ph", "예: 6.2"))}" inputmode="decimal" step="0.1" min="0" aria-label="${ui.esc(t("do_title", "용존산소 입력"))}"><span class="unit">ppm</span></div>
         <div class="fx-chips"><button class="fx-chip" data-demo="4.5">${ui.esc(t("demo_low", "시연: 4.5ppm"))}</button><button class="fx-chip" data-demo="6.2">${ui.esc(t("demo_ok", "시연: 6.2ppm"))}</button></div>`, "s02-card s02-do")}
       ${ordered.map((g) => ui.card(`<div class="s02-head"><b>${ui.esc(t(g.title[0], g.title[1]))}</b>${g.note[0] ? `<span>${ui.esc(t(g.note[0], g.note[1]))}</span>` : ""}</div>
-        ${g.items.map((i) => `<div class="s02-item"><span class="t"><b>${ui.esc(titleOf(i))}</b><small>${ui.esc(reasonOf(i))}${i.source ? ` · ${ui.esc(t("source", "출처"))}: ${ui.esc(i.source)}` : ""}</small></span>
+        ${g.items.map((i) => `<div class="s02-item"><span class="t"><b>${ui.esc(titleOf(i))}</b><small>${ui.esc(reasonOf(i))}${i.source ? ` · ${ui.esc(t("source", "출처"))}: ${ui.esc(i.source)}` : ""}</small>
+          <button class="fx-link small s02-why" data-why>${ui.esc(t("why", "근거 보기"))}</button></span>
           <button class="fx-tick" aria-pressed="${!!i.done}" aria-label="${ui.esc(titleOf(i))}" data-id="${i.id}"><span>${ui.icon("check", { size: 14 })}</span></button></div>`).join("")}`, "s02-card")).join("")}
       <p class="s02-foot">${ui.esc(t("foot", "체크하면 오늘 날짜로 기록돼요. 말로 \"사료 중단했어\"라고 해도 체크돼요."))}</p>`;
 
@@ -96,6 +98,8 @@ export default async function render(el, screen, { APIS, call, t }) {
     inp.onchange = () => setOxygen(inp.value);
     body.querySelectorAll("[data-demo]").forEach((b) => (b.onclick = () => setOxygen(b.dataset.demo)));
     body.querySelectorAll(".fx-tick").forEach((b) => (b.onclick = () => toggle(b.dataset.id)));
+    // IA: 항목별 [근거] → S-17 자주 묻는 질문 (오늘 할 일 묶음)
+    body.querySelectorAll("[data-why]").forEach((b) => (b.onclick = () => ui.go("/s-17", { cat: "todo" })));
   }
 
   function setOxygen(v) {

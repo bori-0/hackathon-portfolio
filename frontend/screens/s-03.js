@@ -156,9 +156,12 @@ export default async function render(el, screen, { APIS, call, t }) {
         ${live ? res.data.options.map((o) => `<p class="fx-note"><b>${ui.esc(o.choice)}</b> · ${ui.esc(o.basis)} ${o.needs_check ? nc : ""}</p>`).join("") + (res.data.note ? `<p class="fx-note">${ui.esc(res.data.note)}</p>` : "") : ""}`, "s03-used")}
       <div class="fx-grid2">${ui.card(`<b>${ui.esc(t("opt_now", "지금 출하"))}</b><p>${ui.esc(t("opt_now_d", "지금 가격으로 바로 팔아요"))}</p>`, "s03-opt2")}
         ${ui.card(`<b>${ui.esc(t("opt_keep", "더 키우기"))}</b><p>${ui.esc(t("opt_keep_d", "폐사가 {r}%보다 적을 때 유리해요").replace("{r}", rateTxt))}</p>`, "s03-opt2")}</div>
+      ${ui.btn(t("ship_input", "출하 입력하기"), { attrs: 'id="ship"' })}
       ${ui.btn(t("again", "가격 다시 입력"), { kind: "secondary", attrs: 'id="again"' })}`;
     ui.bind(el);
     body.querySelector("#again").onclick = () => { v.step = 1; wizard(); };
+    // IA: [출하 입력하기] → S-22 (결정은 어가가 한다. 앱은 입력 화면만 연다)
+    body.querySelector("#ship").onclick = () => (ui.isGuest() ? ui.guestGate(t) : ui.go("/s-22", { mode: "출하", fromDecision: true }));
     if (ui.isGuest()) guestSheet();
     void farm;
   }
